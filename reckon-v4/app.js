@@ -1,33 +1,25 @@
 const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-// The puffer's eyes follow the cursor; a tap makes it wiggle.
-const puffer = $(".puffer");
-const pupils = [...document.querySelectorAll(".pupil")];
-let pending = false;
-addEventListener("pointermove", (e) => {
-  if (pending) return;
-  pending = true;
-  requestAnimationFrame(() => {
-    pending = false;
-    const r = puffer.getBoundingClientRect();
-    const dx = e.clientX - (r.left + r.width * 0.6);
-    const dy = e.clientY - (r.top + r.height * 0.4);
-    const d = Math.hypot(dx, dy) || 1;
-    const k = Math.min(1, d / 300) * 0.7;
-    pupils.forEach((p) => p.setAttribute("transform", `translate(${(dx / d) * k} ${(dy / d) * k})`));
-  });
-});
-puffer.addEventListener("click", () => {
-  puffer.classList.remove("wiggle");
-  void puffer.offsetWidth;
-  puffer.classList.add("wiggle");
-});
-
-// Things fade in once, as they scroll into view.
-const io = new IntersectionObserver((entries) => entries.forEach((e) => {
-  if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
-}), { threshold: 0.25 });
-document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
+// The product window steps through the four stages on its own; clicking a tab jumps there.
+const win = $("#window"), tabs = $$("[role=tab]", win);
+let timer, sortTimer;
+function show(i, auto = !reduce) {
+  win.dataset.t = i;
+  tabs.forEach((b, k) => b.setAttribute("aria-selected", k === i));
+  clearTimeout(sortTimer);
+  win.classList.toggle("sorted", i > 0 || reduce);
+  if (i === 0 && !reduce) sortTimer = setTimeout(() => win.classList.add("sorted"), 1200);
+  win.classList.remove("play");
+  clearTimeout(timer);
+  if (!auto) return;
+  void win.offsetWidth;
+  win.classList.add("play");
+  timer = setTimeout(() => show((i + 1) % tabs.length), 4500);
+}
+tabs.forEach((b, i) => b.addEventListener("click", () => show(i)));
+show(0);
 
 // The demo: look for the key ideas a good answer covers.
 const IDEAS = [
@@ -51,16 +43,13 @@ function check() {
   const n = hits.filter(Boolean).length;
   const words = answer.value.trim().split(/\s+/).filter(Boolean).length;
   const missing = IDEAS.filter((_, i) => !hits[i]).map((i) => i.t);
-  let text, cls;
-  if (words < 6 || n <= 1) { text = "That restates the title. Say how it works, and why it’s needed."; cls = "fail"; }
+  let text, cls = "fail";
+  if (words < 6 || n <= 1) text = "That restates the title. Say how it works, and why it’s needed.";
   else if (n >= 3 && hits[0] && hits[3]) { text = "That works. You explained how it works and why, so this would merge."; cls = "pass"; }
-  else { text = "Close. You still need " + missing.join(" and ") + "."; cls = "fail"; }
+  else text = "Close. You still need " + missing.join(" and ") + ".";
   verdict.textContent = text;
   verdict.className = "verdict " + cls;
 }
 answer.addEventListener("input", mark);
 $("#check").addEventListener("click", check);
-document.querySelectorAll("[data-sample]").forEach((b) => b.addEventListener("click", () => {
-  answer.value = b.dataset.sample;
-  check();
-}));
+$$("[data-sample]").forEach((b) => b.addEventListener("click", () => { answer.value = b.dataset.sample; check(); }));
