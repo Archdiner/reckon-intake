@@ -3,7 +3,7 @@
    pectoral fins run a travelling wave from front edge to back; dorsal and anal fins scull in antiphase so
    their sideways forces cancel; the tail is a rudder at low speed and only beats when it really swims, when
    the pectorals fold flat. Every fin ray bends passively behind its own motion. The body is a soft outline
-   that squashes along its acceleration and jiggles after a bump. It breathes through its mouth. */
+   that squashes along its acceleration and jiggles after a bump. */
 (function(){
 "use strict";
 const TAU=Math.PI*2;
@@ -25,12 +25,12 @@ function Puffer(o){o=o||{};
   this.t=0;this.fin=0;this.finD=0;this.finC=0;this.blink=0;this.nextBlink=1.6;this.dbl=false;this.look={x:0,y:0};this.lookS={x:0,y:0};
   this.happy=0;this.boopT=-9;this.speed=0;this.lean=0;this.spin=0;
   this.ax=0;this.ay=0;this.pvx=0;this.pvy=0;this.j2=S();this.j3=S();this.jA=0;this.tail=S();this.fold=S();this.yawRate=0;this.pyaw=.9;
-  this.mouth=S();this.smile=S();this.lid=S();this.brow=S();this.squint=S();this.eyeW=S(1);this.gaze={x:0,y:0};this.gazeS={x:0,y:0};this.cock=S();
-  this.idle={kind:null,t:0,dur:0,next:2.2};this.events=[];this.cur={u:0,v:0};this.breath=0;
+  this.eyeW=S(1);this.gaze={x:0,y:0};this.gazeS={x:0,y:0};this.cock=S();
+  this.idle={kind:null,t:0,dur:0,next:2.2};this.events=[];this.cur={u:0,v:0};
 }
 Puffer.prototype.startIdle=function(){const r=Math.random(),I=this.idle;
-  I.kind=r<.3?"glance":r<.5?"tilt":r<.66?"bubble":r<.8?"wiggle":r<.9?"yawn":"chew";
-  I.dur={glance:.9,tilt:1.6,bubble:1.1,wiggle:.7,yawn:1.7,chew:1.2}[I.kind];I.t=0;
+  I.kind=r<.35?"glance":r<.6?"tilt":r<.8?"bubble":"wiggle";
+  I.dur={glance:.9,tilt:1.6,bubble:1.1,wiggle:.7}[I.kind];I.t=0;
   if(I.kind==="glance"){const a=Math.random()*TAU;this.gaze.x=Math.cos(a)*1.3;this.gaze.y=Math.sin(a)*.8;}
   if(I.kind==="wiggle"){this.j2.v+=2.4;this.yaw.v+=(Math.random()<.5?-1:1)*2.2;}};
 Puffer.prototype.update=function(dt,g){ // g: {x,y,r,look,puff,alarm,glow,sleep,lean,alpha,scale,stiff,snap,face,cur:{u,v},calm}
@@ -66,37 +66,27 @@ Puffer.prototype.update=function(dt,g){ // g: {x,y,r,look,puff,alarm,glow,sleep,
   this.finC+=dt*(6+sp*.05)*(1-.8*sl);
   // tail: a rudder that swings against the turn and trails vertical motion; beats only when swimming fast
   spring(this.tail,60,cl(-this.yawRate*.22,-.7,.7)+Math.sin(this.finC)*.45*sw,7,dt);
-  // breathing: puffers pump water through the mouth and out of the gills
-  this.breath+=dt*(4.2+al*3)*(1-.5*sl);
   // idle life: an occasional small behaviour when nothing else needs its face
   const I=this.idle,busy=g.calm===false||al>.3||pf>.25||sl>.4||this.happy>0||this.scale.x<.5;
   if(I.kind){I.t+=dt;if(I.t>I.dur||busy){if(I.kind==="glance"){this.gaze.x=this.gaze.y=0;}I.kind=null;I.next=this.t+2.5+Math.random()*4.5;}}
   else if(!busy&&this.t>I.next)this.startIdle();
   const ik=I.kind,ip=I.kind?I.t/I.dur:0,bell=Math.sin(Math.PI*cl(ip,0,1));
-  // face targets
-  let mouthT=.08+.06*(.5+.5*Math.sin(this.breath)),smileT=0,lidT=0,browT=0,squintT=0,eyeT=1,cockT=0;
-  if(al>.05){browT=al;mouthT=Math.max(mouthT,.18+.12*al);eyeT=1+.12*al;}
-  if(pf>.4){mouthT=Math.max(mouthT,.35*cl(pf,0,1));eyeT+=.1;}
-  if(gl>.4&&al<.3){smileT=gl;squintT=.25*gl;}
-  if(this.happy>0){smileT=1;squintT=.7;mouthT=.28;}
-  if(sl>.05){lidT=sl;mouthT=lerp(mouthT,.05,sl);}
-  if(g.lean&&Math.abs(g.lean)>.05){lidT=Math.max(lidT,.22);browT=Math.max(browT,-.25);}
+  let eyeT=1,cockT=0;
+  if(al>.05)eyeT=1+.12*al;
+  if(pf>.4)eyeT+=.1;
   if(ik==="tilt"){cockT=.16*bell*(Math.sign(this.yaw.x)||1);eyeT=1+.15*bell;}
-  if(ik==="yawn"){mouthT=.15+1*bell;lidT=Math.max(lidT,.55*bell);this.j2.x=lerp(this.j2.x,-.05*bell,.2);}
-  if(ik==="chew"){mouthT=.1+.22*Math.abs(Math.sin(I.t*11));}
-  if(ik==="bubble"){mouthT=ip<.55?.08+.4*cl(ip/.55,0,1):.12;if(ip>.55&&!I.blown){I.blown=true;this.events.push({type:"bubble"});}}else I.blown=false;
-  if(this.t-this.boopT<.35){mouthT=.55;eyeT=1.25;browT=Math.max(browT,.4);}
-  spring(this.mouth,90,mouthT,12,dt);spring(this.smile,60,smileT,11,dt);spring(this.lid,70,lidT,13,dt);spring(this.brow,60,browT,11,dt);
-  spring(this.squint,70,squintT,12,dt);spring(this.eyeW,120,eyeT,10,dt);spring(this.cock,30,cockT,8,dt);
+  if(ik==="bubble"&&ip>.55&&!I.blown){I.blown=true;this.events.push({type:"bubble"});}else if(ik!=="bubble")I.blown=false;
+  spring(this.eyeW,120,eyeT,10,dt);spring(this.cock,30,cockT,8,dt);
   this.gazeS.x=lerp(this.gazeS.x,this.gaze.x,1-Math.exp(-dt*18));this.gazeS.y=lerp(this.gazeS.y,this.gaze.y,1-Math.exp(-dt*18));
   if(this.blink>0){this.blink-=dt;}else if(this.t>this.nextBlink){this.blink=.16;if(!this.dbl&&Math.random()<.25){this.dbl=true;this.nextBlink=this.t+.3;}else{this.dbl=false;this.nextBlink=this.t+2.4+Math.random()*3.6;}}
   if(this.happy>0)this.happy-=dt;
 };
-Puffer.prototype.boop=function(){this.puff.v+=7;this.boopT=this.t;this.blink=.18;this.j2.v+=3;this.j3.v+=2;};
+Puffer.prototype.boop=function(x,y){this.boopT=this.t;this.j2.v+=1.4;this.j3.v+=.8;this.happy=Math.max(this.happy,.55);
+  if(x!=null){const dx=this.p.x-x,dy=this.p.y-y,d=Math.hypot(dx,dy)||1;this.p.vx+=dx/d*260;this.p.vy+=dy/d*200;}};
 Puffer.prototype.R=function(){return this.r*(1+.42*cl(this.puff.x,-.2,1.3))*this.scale.x;};
 Puffer.prototype.hit=function(x,y){const R=this.R();return Math.hypot(x-this.p.x,y-this.p.y)<R*1.15&&this.alpha.x>.3;};
 Puffer.prototype.bounds=function(){const R=this.R(),r=this.r*this.scale.x,sp=r*.24*Math.max(0,Math.min(1.2,this.puff.x)),hx=Math.max(R*1.06+sp,R*1.06+r*.5),hy=R*.95+Math.max(sp,r*.28);return [this.p.x-hx,this.p.y-hy,this.p.x+hx,this.p.y+hy];};
-// where the mouth is, in page coordinates (for bubbles it blows)
+// the front of its face, in page coordinates (for bubbles it blows)
 Puffer.prototype.mouthAt=function(){const R=this.R(),sy=Math.sin(this.yaw.x);return {x:this.p.x+R*1.02*sy*Math.cos(-.2),y:this.p.y+R*.2};};
 
 /* A fin: a membrane stretched between rays. Each ray swings on a travelling wave (phase lags along the fin),
@@ -118,7 +108,7 @@ Puffer.prototype.draw=function(ctx){
   const r=this.r*this.scale.x,pf=cl(this.puff.x,-.25,1.35),R=r*(1+.42*pf),yaw=this.yaw.x,sy=Math.sin(yaw),cy=Math.cos(yaw);
   const al=cl(this.alarm.x,0,1),gl=cl(this.glow.x,0,1),sl=cl(this.sleep.x,0,1),t=this.t;
   const bob=wob(t*.9,.4)*r*.03*(1-sl)+Math.sin(t*1.3)*r*.008;
-  const breathe=sl*Math.sin(t*1.3)*.025+Math.sin(this.breath)*.006;
+  const breathe=sl*Math.sin(t*1.3)*.025;
   // squash and stretch along the acceleration, plus the puff spring's overshoot
   const am=Math.hypot(this.ax,this.ay),st=cl(am/9000,0,.09)+cl(this.puff.v/5,-1,1)*.06,ang=am>1?Math.atan2(this.ay,this.ax):0;
   ctx.save();ctx.globalAlpha=cl(this.alpha.x,0,1);ctx.translate(this.p.x,this.p.y+bob);ctx.rotate(this.tilt.x);
@@ -171,45 +161,18 @@ Puffer.prototype.draw=function(ctx){
   hg=ctx.createRadialGradient(0,R*1.1,R*.2,0,R*1.1,R*.9);hg.addColorStop(0,"rgba(255,255,255,.35)");hg.addColorStop(1,"rgba(255,255,255,0)");ctx.fillStyle=hg;ctx.fillRect(-R*1.3,-R*1.3,R*2.6,R*2.6);
   // a soft shadow under the far edge gives it volume
   hg=ctx.createRadialGradient(-sy*R*.5,R*.2,R*.5,-sy*R*.5,R*.2,R*1.25);hg.addColorStop(0,"rgba(8,51,60,0)");hg.addColorStop(1,"rgba(8,51,60,.16)");ctx.fillStyle=hg;ctx.fillRect(-R*1.3,-R*1.3,R*2.6,R*2.6);
-  // gill openings: a small crescent behind each visible eye, opening with each breath
-  const gillO=.4+.6*(.5+.5*Math.sin(this.breath-1.2));
-  for(const gz of [yaw-1.05,yaw+1.05]){const ca=Math.cos(gz);if(ca<.1)continue;const gx=R*ex*Math.sin(gz)*.9,gy=R*.02,gs=r*.09*Math.sqrt(ca);
-    ctx.strokeStyle="rgba(8,51,60,"+(.22*ca)+")";ctx.lineWidth=r*.018*(1+gillO*.6);ctx.lineCap="round";const a0=Math.sin(gz)>0?0:Math.PI;ctx.beginPath();ctx.arc(gx,gy,gs,a0-1.1,a0+1.1);ctx.stroke();}
   ctx.restore();
-  // face. Eyes on the front of the sphere; they track what it looks at, plus a quick idle glance.
+  // face: only eyes. They track what it looks at, blink, widen when worried, curve when happy, close in sleep.
   const lx=cl((this.lookS.x-this.p.x)/(r*6)+this.gazeS.x*.5,-1,1),ly=cl((this.lookS.y-this.p.y)/(r*6)+this.gazeS.y*.5,-1,1);
   const eyes=[yaw-.44,yaw+.44],el=.2-.04*pf,es=r*(.15+.02*al)*(1-.1*pf)*this.eyeW.x;
   const blinkAmt=this.blink>0?Math.abs(Math.cos((1-this.blink/.16)*Math.PI)):1,happy=this.happy>0;
-  const lid=Math.max(this.lid.x,1-blinkAmt),brow=this.brow.x,sq=cl(this.squint.x,0,1);
-  const blushA=Math.max(al*.35,happy?.45:0,gl*.12,this.smile.x*.3);
-  const skin=mix(C.top,C.topG,gl),skinL=mix(C.mid,C.midG,gl);
-  for(const az of eyes){const ca=Math.cos(az);if(ca<.04)continue;const fx=Math.sqrt(ca),outer=Math.sign(Math.sin(az)-Math.sin(yaw))||1;
+  for(const az of eyes){const ca=Math.cos(az);if(ca<.04)continue;const fx=Math.sqrt(ca);
     const exx=R*ex*Math.sin(az)*Math.cos(el)*.9+lx*r*.05*fx,eyy=-R*ey*Math.sin(el)+ly*r*.04;
-    if(blushA>.02){ctx.fillStyle=mixA(C.blush,C.coral,al,blushA*fx);ctx.beginPath();ctx.ellipse(exx+outer*es*.4,eyy+es*1.75,es*1.05*fx,es*.55,0,0,TAU);ctx.fill();}
-    if(sl>.6&&lid>.9){ctx.strokeStyle=C.ink;ctx.lineWidth=es*.45;ctx.lineCap="round";ctx.beginPath();ctx.arc(exx,eyy-es*.2,es*.65*fx+es*.1,Math.PI*.15,Math.PI*.85);ctx.stroke();continue;}
-    if(happy&&sq>.6){ctx.strokeStyle=C.ink;ctx.lineWidth=es*.5;ctx.lineCap="round";ctx.beginPath();ctx.arc(exx,eyy+es*.35,es*.7*fx+es*.1,Math.PI*1.15,Math.PI*1.85);ctx.stroke();continue;}
-    ctx.save();ctx.beginPath();ctx.ellipse(exx,eyy,es*fx,es,0,0,TAU);ctx.clip();
-    ctx.fillStyle=C.ink;ctx.fillRect(exx-es*2,eyy-es*2,es*4,es*4);
-    // iris ring and two catchlights
-    ctx.strokeStyle="rgba(63,198,226,"+(.25+.3*gl)+")";ctx.lineWidth=es*.16;ctx.beginPath();ctx.ellipse(exx+lx*es*.12,eyy+ly*es*.1,es*.72*fx,es*.72,0,0,TAU);ctx.stroke();
-    ctx.fillStyle="rgba(255,255,255,.95)";ctx.beginPath();ctx.arc(exx-es*.32*fx+lx*es*.1,eyy-es*.36,es*.3,0,TAU);ctx.fill();
-    ctx.fillStyle="rgba(255,255,255,.6)";ctx.beginPath();ctx.arc(exx+es*.3*fx,eyy+es*.32,es*.12,0,TAU);ctx.fill();
-    // upper lid (skin coloured), tilted by the brow: worried lifts the inner corner
-    if(lid>.01||Math.abs(brow)>.02){const top=eyy-es-es*.2,cut=eyy-es+es*2*lid,tiltIn=brow*es*.55;
-      ctx.fillStyle=skin;ctx.beginPath();ctx.moveTo(exx-es*1.4,top-es);ctx.lineTo(exx+es*1.4,top-es);
-      ctx.lineTo(exx+es*1.4,cut+(outer>0?tiltIn:-tiltIn)*.9);ctx.quadraticCurveTo(exx,cut+es*.25*(1-lid),exx-es*1.4,cut+(outer>0?-tiltIn:tiltIn)*.9);ctx.closePath();ctx.fill();}
-    // lower lid pushes up when it smiles
-    if(sq>.02){ctx.fillStyle=skinL;ctx.beginPath();ctx.ellipse(exx,eyy+es*(1.7-sq*.75),es*1.5*fx,es,0,0,TAU);ctx.fill();}
-    ctx.restore();}
-  // mouth: small and fleshy, at the front, below the eyes. Breathes, smiles, gasps, yawns.
-  const mz=yaw,mca=Math.cos(mz);if(mca>.08){const mfx=Math.sqrt(mca),mx=R*ex*Math.sin(mz)*Math.cos(-.2)*.98,my=R*ey*.2+R*.02,m=cl(this.mouth.x,0,1.2),smi=cl(this.smile.x,0,1),ms=r*.145;
-    const w=ms*(.75+.35*m-.15*smi*(1-m))*mfx,hgt=ms*(.12+.95*m);
-    ctx.fillStyle=mixA(C.lip,C.belG,gl,.95);ctx.beginPath();ctx.ellipse(mx,my,w*1.45+ms*.12,hgt*.5+ms*.32,0,0,TAU);ctx.fill();
-    ctx.fillStyle=C.mouth;ctx.beginPath();
-    if(smi>.3&&m<.45){const cw=w*(1+.5*smi),cd=ms*(.25+.35*smi);ctx.moveTo(mx-cw,my-cd*.15);ctx.quadraticCurveTo(mx,my+cd*(1+m*2),mx+cw,my-cd*.15);ctx.quadraticCurveTo(mx,my+cd*.35,mx-cw,my-cd*.15);}
-    else ctx.ellipse(mx,my+hgt*.08,w,Math.max(ms*.08,hgt*.5),0,0,TAU);
-    ctx.fill();
-    if(m>.35){ctx.fillStyle="rgba(238,139,120,.55)";ctx.beginPath();ctx.ellipse(mx,my+hgt*.28,w*.55,hgt*.18,0,0,TAU);ctx.fill();}}
+    if(happy||sl>.5){ctx.strokeStyle=C.ink;ctx.lineWidth=es*.48;ctx.lineCap="round";ctx.beginPath();
+      if(happy)ctx.arc(exx,eyy+es*.35,es*.7*fx+es*.1,Math.PI*1.15,Math.PI*1.85);else ctx.arc(exx,eyy-es*.2,es*.65*fx+es*.1,Math.PI*.15,Math.PI*.85);ctx.stroke();continue;}
+    ctx.fillStyle=C.ink;ctx.beginPath();ctx.ellipse(exx,eyy,es*fx,es*Math.max(.08,blinkAmt),0,0,TAU);ctx.fill();
+    if(blinkAmt>.5){ctx.fillStyle="rgba(255,255,255,.95)";ctx.beginPath();ctx.arc(exx-es*.32*fx+lx*es*.1,eyy-es*.36,es*.3,0,TAU);ctx.fill();
+      ctx.fillStyle="rgba(255,255,255,.55)";ctx.beginPath();ctx.arc(exx+es*.3*fx,eyy+es*.32,es*.11,0,TAU);ctx.fill();}}
   pect(fins[0],true);pect(fins[1],true);
   ctx.restore();
 };

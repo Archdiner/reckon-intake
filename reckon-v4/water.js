@@ -26,11 +26,11 @@ Water.prototype.push=function(x,y,rad,fx,fy){const F=this.F,fw=this.fw,fh=this.f
   for(let j=y0;j<=y1;j++)for(let i=x0;i<=x1;i++){const dx=i-cx,dy=j-cy,g=Math.exp(-(dx*dx+dy*dy)/(R*R));this.u[j*fw+i]+=fx*g;this.v[j*fw+i]+=fy*g;}};
 // the cursor moving through: a wake along the path and a drag on the flow
 Water.prototype.drag=function(x0,y0,x1,y1,vx,vy,k){const d=Math.hypot(x1-x0,y1-y0),sp=Math.hypot(vx,vy);if(sp<4)return;
-  const steps=Math.max(1,Math.ceil(d/(this.c*1.5))),amt=-cl(sp/1600,0,1)*1.6*k;
-  for(let s=1;s<=steps;s++){const t=s/steps;this.dent(x0+(x1-x0)*t,y0+(y1-y0)*t,16*Math.sqrt(k),amt/steps*2.2);}
+  const steps=Math.max(1,Math.ceil(d/(this.c*1.5))),amt=-cl(sp/1400,0,1)*4.2*k;
+  for(let s=1;s<=steps;s++){const t=s/steps;this.dent(x0+(x1-x0)*t,y0+(y1-y0)*t,22*Math.sqrt(k),amt/steps*2.2);}
   const f=cl(sp,0,2400)/sp;this.push(x1,y1,30*Math.sqrt(k),vx*f*.32*k,vy*f*.32*k);};
 // a drop: a sharp dent, and the water pushed outward from it
-Water.prototype.drop=function(x,y,s){s=s||1;this.dent(x,y,14+10*Math.sqrt(s),-6*Math.min(2.2,s));
+Water.prototype.drop=function(x,y,s){s=s||1;this.dent(x,y,16+12*Math.sqrt(s),-11*Math.min(2.2,s));
   for(let i=0;i<8;i++){const a=i/8*Math.PI*2;this.push(x+Math.cos(a)*30,y+Math.sin(a)*30,26,Math.cos(a)*120*s,Math.sin(a)*120*s);}};
 // the page scrolled: the water slides past you
 Water.prototype.scroll=function(dy){this.acc+=dy/this.c;this.facc+=dy/this.F;
@@ -68,15 +68,27 @@ Water.prototype.pack=function(f){const a=this.a;if(f){const t=this.texF||(this.t
 
 /* ---------- the view: scene canvas -> refracted through the surface ---------- */
 const VS="attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
-const FS=["precision mediump float;",
-"uniform sampler2D scene,hmap;uniform vec2 res,htex,hscale;uniform float refr,lit;",
+const FS=["#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif",
+"uniform sampler2D scene,hmap;uniform vec2 res,htex,hscale;uniform float refr,lit,time,caus,scroll;",
 "float H(vec2 uv){return texture2D(hmap,uv).r;}",
+// pool-floor caustics: an iterated, tileable interference pattern (after joltz0r's well-known shader)
+"float caustic(vec2 uv,float t){vec2 p=mod(uv*6.28318,6.28318)-250.;vec2 i=p;float c=1.;",
+" for(int n=0;n<4;n++){float tt=t*(1.-(3.5/float(n+1)));i=p+vec2(cos(tt-i.x)+sin(tt+i.y),sin(tt-i.y)+cos(tt+i.x));",
+"  c+=1./length(vec2(p.x/(sin(i.x+tt)/.005),p.y/(cos(i.y+tt)/.005)));}",
+" c/=4.;c=1.17-pow(c,1.4);return pow(abs(c),8.);}",
 "void main(){vec2 uv=vec2(gl_FragCoord.x/res.x,1.-gl_FragCoord.y/res.y);vec2 hu=uv*hscale+htex;",
 " float c=H(hu),l=H(hu-vec2(htex.x,0.)),r=H(hu+vec2(htex.x,0.)),u=H(hu-vec2(0.,htex.y)),d=H(hu+vec2(0.,htex.y));",
 " vec2 g=vec2(r-l,d-u);float lap=l+r+u+d-4.*c;",
-" vec3 col=texture2D(scene,uv+g*refr).rgb;",
-" vec3 n=normalize(vec3(-g*9.,1.));float s=pow(max(0.,dot(n,normalize(vec3(-.35,-.55,.76)))),48.);",
-" col+=vec3(.92,1.,1.)*(max(0.,-lap)*3.2+s*.55)*lit;col*=1.-max(0.,lap)*.9*lit;",
+" vec2 q=vec2(uv.x*res.x/res.y,uv.y);",
+// looking through moving water: the whole view sways a little
+" vec2 wob=vec2(sin(q.y*11.+time*1.3)+sin(q.x*7.-time*.8),cos(q.x*9.+time*1.1)+cos(q.y*6.+time*.7))*.0011;",
+" vec2 off=g*refr+wob;",
+" vec3 col=vec3(texture2D(scene,uv+off*1.06).r,texture2D(scene,uv+off).g,texture2D(scene,uv+off*.94).b);",
+" vec2 cp=vec2(q.x,q.y+scroll)*.62+g*2.2;",
+" float k=caustic(cp,time*.42+23.)*.7+caustic(cp*1.37+.31,time*.33+11.)*.45;",
+" k=min(k,1.6);col=col*(1.-caus*.32)+col*k*caus*.95+vec3(.82,1.,1.)*k*caus*.22;",
+" vec3 n=normalize(vec3(-g*10.,1.));float s=pow(max(0.,dot(n,normalize(vec3(-.35,-.55,.76)))),40.);",
+" col+=vec3(.92,1.,1.)*(max(0.,-lap)*4.5+s*.7)*lit;col*=1.-max(0.,lap)*1.4*lit;",
 " gl_FragColor=vec4(col,1.);}"].join("\n");
 function WaterView(canvas){const o={alpha:false,antialias:false,premultipliedAlpha:false,preserveDrawingBuffer:false};
   // WebGL2 stores the height as a filterable float; WebGL1 falls back to 8 bits, which shows faint contours
@@ -90,10 +102,10 @@ function WaterView(canvas){const o={alpha:false,antialias:false,premultipliedAlp
   const mk=()=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);return t;};
   this.ts=mk();this.th=mk();gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);
-  this.U={};["scene","hmap","res","htex","hscale","refr","lit"].forEach(n=>this.U[n]=gl.getUniformLocation(pr,n));
+  this.U={};["scene","hmap","res","htex","hscale","refr","lit","time","caus","scroll"].forEach(n=>this.U[n]=gl.getUniformLocation(pr,n));
   gl.uniform1i(this.U.scene,0);gl.uniform1i(this.U.hmap,1);this.ok=true;this.hw=0;this.hh=0;}
 WaterView.prototype.size=function(W,H,dpr){if(!this.ok)return;this.c.width=Math.round(W*dpr);this.c.height=Math.round(H*dpr);this.c.style.width=W+"px";this.c.style.height=H+"px";this.gl.viewport(0,0,this.c.width,this.c.height);};
-WaterView.prototype.draw=function(scene,water,lit){const gl=this.gl,U=this.U;
+WaterView.prototype.draw=function(scene,water,lit,time,caus,scroll){const gl=this.gl,U=this.U;
   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,this.ts);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,scene);
   gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,this.th);
   const fresh=this.hw!==water.gw||this.hh!==water.gh;this.hw=water.gw;this.hh=water.gh;
@@ -103,7 +115,7 @@ WaterView.prototype.draw=function(scene,water,lit){const gl=this.gl,U=this.U;
   // the grid has a one-cell border; map the screen onto its inner part
   gl.uniform2f(U.res,this.c.width,this.c.height);gl.uniform2f(U.htex,1/water.gw,1/water.gh);
   gl.uniform2f(U.hscale,(water.W/water.c)/water.gw,(water.H/water.c)/water.gh);
-  gl.uniform1f(U.refr,.11);gl.uniform1f(U.lit,lit);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);};
+  gl.uniform1f(U.refr,.28);gl.uniform1f(U.lit,lit);gl.uniform1f(U.time,time);gl.uniform1f(U.caus,caus);gl.uniform1f(U.scroll,scroll);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);};
 // a machine without a GPU renders this in software, which costs far more than the effect is worth
 WaterView.prototype.measure=function(ms){if(this.done)return this.pass;this.n++;if(this.n>30)this.cost+=ms;
   if(this.n>=90){this.done=true;this.pass=this.cost/60<4;}return this.done?this.pass:true;};

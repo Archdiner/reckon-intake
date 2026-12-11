@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="assets/logo/apple-touch-icon.png">
 <link rel="preload" href="fonts/Fraunces-Soft.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=__V__">
 </head>
 <body>
 <canvas id="world" aria-hidden="true"></canvas>
@@ -51,9 +51,28 @@
     <div class="copy">
       <h2 class="t2">It’s easy to merge code you don’t understand.</h2>
       <div class="stats">
-        <p class="stat"><b class="num">17%</b><span>lower quiz scores for developers who learned a new library with AI help. <a class="src" href="https://www.anthropic.com/research/AI-assistance-coding-skills">Anthropic ↗</a></span></p>
-        <p class="stat"><b class="num">19%</b><span>slower for experienced developers using AI tools, though they felt 20% faster. <a class="src" href="https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/">METR, 2025 ↗</a></span></p>
-        <p class="stat"><b class="num">319</b><span>knowledge workers surveyed. The more they trusted the AI, the less they questioned its work. <a class="src" href="https://www.microsoft.com/en-us/research/publication/the-impact-of-generative-ai-on-critical-thinking-self-reported-reductions-in-cognitive-effort-and-confidence-effects-from-a-survey-of-knowledge-workers/">Microsoft Research &amp; CMU ↗</a></span></p>
+        <figure class="stat s-tubes">
+          <div class="viz" aria-hidden="true">
+            <div class="tube"><div class="liq" style="--h:100%"><i></i></div><span>without AI</span></div>
+            <div class="tube"><div class="liq ai" style="--h:83%"><i></i></div><span>with AI</span></div>
+          </div>
+          <figcaption><b class="num">17%</b><span>lower quiz scores for developers who learned a new library with AI help. <a class="src" href="https://www.anthropic.com/research/AI-assistance-coding-skills">Anthropic ↗</a></span></figcaption>
+        </figure>
+        <figure class="stat s-gap">
+          <div class="viz" aria-hidden="true">
+            <div class="axis"><i class="zero"></i>
+              <div class="bar felt"><em>felt +20%</em></div>
+              <div class="bar real"><em>real −19%</em></div>
+            </div>
+          </div>
+          <figcaption><b class="num">19%</b><span>slower for experienced developers using AI tools, though they felt faster. <a class="src" href="https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/">METR, 2025 ↗</a></span></figcaption>
+        </figure>
+        <figure class="stat s-see">
+          <div class="viz" aria-hidden="true">
+            <div class="meters"><div class="m trust"><i></i><span>trust in AI</span></div><div class="m think"><i></i><span>questioning it</span></div></div>
+          </div>
+          <figcaption><b class="num">319</b><span>knowledge workers surveyed. The more they trusted the AI, the less they questioned its work. <a class="src" href="https://www.microsoft.com/en-us/research/publication/the-impact-of-generative-ai-on-critical-thinking-self-reported-reductions-in-cognitive-effort-and-confidence-effects-from-a-survey-of-knowledge-workers/">Microsoft Research &amp; CMU ↗</a></span></figcaption>
+        </figure>
       </div>
       <p class="t3 coda">Every change you merge without understanding is a part of your own code you can’t explain later. Here, that shows up as silt.</p>
       <p class="key t4"><span><i class="k-silt"></i>Silt is a decision nobody has explained.</span> <span><i class="k-coral"></i>Coral spines mean the puffer is worried.</span> <span><i class="k-teal"></i>Teal means someone understands it.</span></p>
@@ -81,7 +100,7 @@
         <article class="cmt">
           <header><img src="assets/logo/reckon-puffer.svg" width="22" height="22" alt=""><b>reckon-review</b><span class="bot">bot</span><span class="when">commented</span></header>
           <div class="body">
-            <h3>🌊 Reckon: explain to merge</h3>
+            <h3>Reckon: explain to merge</h3>
             <p>Before this merges, walk me through it in your own words. How it works and why, not a recap of the diff.</p>
             <p>A few things to cover:</p>
             <ul><li>How does the limiter decide to block a login, and where is the count kept?</li><li>Why limit per IP instead of per account?</li><li>What happens to Redis calls that fail?</li></ul>
@@ -131,12 +150,19 @@
   <section class="how ink-light" id="how" data-sec="how" data-label="Clear water">
     <div class="copy">
       <h2 class="t2">How it works</h2>
-      <dl class="facts">
-        <div><dt>Install</dt><dd>Add the GitHub app. It makes your main branch require the Reckon check. Without admin access it still asks, but won’t block.</dd></div>
-        <div><dt>What it skips</dt><dd>Docs, lockfiles, styles, config, tests, and changes under eight lines pass on their own.</dd></div>
-        <div><dt>What it reads</dt><dd>The diff and your team’s replies. It sends them to OpenAI to write the questions and grade the answers. It never runs your code or keeps a copy of it.</dd></div>
-        <div><dt>Price</dt><dd>Free while in beta.</dd></div>
-      </dl>
+      <ol class="flow">
+        <li><span class="node">1</span><div><h3>You open a pull request</h3>
+          <div class="mini pr-chip"><b>#142</b> add rate-limiter to auth <span class="add">+128</span><span class="del">−12</span></div></div></li>
+        <li><span class="node">2</span><div><h3>Reckon sorts the files</h3>
+          <div class="mini files"><span class="f skip">README.md<i>skips</i></span><span class="f skip">package-lock.json<i>skips</i></span><span class="f hot">auth/limiter.ts<i>matters</i></span></div></div></li>
+        <li><span class="node">3</span><div><h3>It asks about what matters</h3>
+          <div class="mini qs"><p>How does it decide to block a login?</p><p>Why per IP, not per account?</p></div></div></li>
+        <li><span class="node">4</span><div><h3>A teammate explains</h3>
+          <div class="mini reply"><span class="av">M</span><p><span class="dots"><i></i><i></i><i></i></span><span class="txt">It counts attempts per IP in Redis…</span></p></div></div></li>
+        <li><span class="node">5</span><div><h3>The check turns green</h3>
+          <div class="mini check"><span class="st"></span><b>Reckon comprehension</b><span class="lbl"><span class="wait">Waiting for an explanation</span><span class="ok">Passed</span></span></div></div></li>
+      </ol>
+      <ul class="chips t4"><li>Free while in beta</li><li>Never runs your code</li><li>No admin access? It asks, but won’t block</li><li>Diff and replies go to OpenAI for grading</li></ul>
       <div class="cta"><a class="btn" href="https://github.com/apps/reckon-review/installations/new"><span>Install on GitHub</span></a><a class="link" href="/faq">Questions? Read the FAQ</a></div>
     </div>
     <div class="lane"><div class="spot" data-r=".7"></div></div>
@@ -152,9 +178,9 @@
   </footer>
 </main>
 
-<script src="puffer.js"></script>
-<script src="water.js"></script>
-<script src="world.js"></script>
-<script src="app.js"></script>
+<script src="puffer.js?v=__V__"></script>
+<script src="water.js?v=__V__"></script>
+<script src="world.js?v=__V__"></script>
+<script src="app.js?v=__V__"></script>
 </body>
 </html>
