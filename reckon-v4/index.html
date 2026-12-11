@@ -38,100 +38,126 @@
 
     <div class="wrap">
       <div class="stage">
-        <div class="pr" id="pr" data-t="0">
+        <div class="pr" id="pr">
           <div class="pr-top">
             <h2>Add rate limiter to login <span>#142</span></h2>
             <p><span class="state">Open</span><b>maya</b> wants to merge 3 commits into <code>main</code> from <code>maya/rate-limit</code></p>
-            <nav><span class="on">Conversation <em>4</em></span><span>Commits <em>3</em></span><span>Checks <em>2</em></span><span>Files changed <em>3</em></span></nav>
+            <nav><span class="on">Conversation</span><span>Commits</span><span>Checks</span><span>Files changed</span></nav>
           </div>
-          <ol class="tl">
-            <li class="ev"><span class="av m">M</span><div><p class="h"><b>maya</b> opened this pull request <time>4m ago</time></p><p>Limits failed logins so a single client can’t hammer the auth endpoint.</p></div></li>
-            <li class="ev s1"><span class="av bot"><img src="assets/logo/reckon-axolotl.png" alt=""></span><div><p class="h"><b>reckon-review</b> <span class="badge">bot</span> commented <time>4m ago</time></p>
-              <p class="files"><span class="skip">README.md</span><span class="skip">package-lock.json</span><span class="hot">auth/limiter.ts</span></p>
-              <p>Two decisions in <code>auth/limiter.ts</code> need an explanation before this merges:</p>
-              <ol><li>How does the limiter decide to block a login?</li><li>Why limit per IP instead of per account?</li></ol></div></li>
-            <li class="ev s2"><span class="av m">M</span><div><p class="h"><b>maya</b> replied <time>1m ago</time></p><p>It counts failed logins per IP in a Redis window. Five in 15 minutes gets a 429 with Retry-After. Per IP, so an attacker can’t lock a real user out of their own account.</p></div></li>
-            <li class="ev s3"><span class="av bot"><img src="assets/logo/reckon-axolotl.png" alt=""></span><div><p class="h"><b>reckon-review</b> <span class="badge">bot</span> <time>just now</time></p><p class="pass">That covers how it counts, what it’s keyed on and why. Check passed.</p></div></li>
-          </ol>
+          <div class="tl" id="tl">
+            <div class="ev show"><div class="evi"><span class="av m">M</span><div class="box"><p class="h"><b>maya</b> opened this pull request</p><p>Limits failed logins so one client can’t hammer the auth endpoint. Adds a Redis counter in front of the login handler.</p></div></div></div>
+            <div class="ev" data-at="4.4"><div class="evi"><span class="av bot"><img src="assets/logo/reckon-axolotl.png" alt=""></span><div class="box"><p class="h"><b>reckon-review</b> <span class="badge">bot</span> commented</p>
+              <p class="t"><b>Reckon: explain to merge</b></p>
+              <p>Before this merges, walk me through it in your own words. How it works and why, not a recap of the diff.</p>
+              <p>Make sure you hit:</p>
+              <ul><li>How the limiter decides to block a login</li><li>Why it counts per IP instead of per account</li></ul></div></div></div>
+            <div class="ev" data-at="8.3"><div class="evi"><span class="av m">M</span><div class="box"><p class="h"><b>maya</b> replied</p><p class="typing"><i></i><i></i><i></i></p><p class="said">It counts failed logins per IP in a Redis key that expires after 15 minutes. The sixth attempt gets a 429 with Retry-After. Per IP so an attacker can’t lock a real user out of their own account.</p></div></div></div>
+            <div class="ev" data-at="12.3"><div class="evi"><span class="av bot"><img src="assets/logo/reckon-axolotl.png" alt=""></span><div class="box"><p class="h"><b>reckon-review</b> <span class="badge">bot</span></p><p class="t"><b>You explained it. Merge unblocked.</b></p><p>Nice work, @maya. That is the real mechanism, not just a description of it.</p></div></div></div>
+            <span class="spacer"></span>
+          </div>
           <div class="mergebox">
-            <div class="row"><span class="st"></span><p><b><em class="a">Reckon is reading the diff</em><em class="w">Waiting for an explanation</em><em class="ok">Reckon comprehension passed</em></b><small>Required</small></p></div>
-            <div class="row"><span class="st ok"></span><p><b>CI / build</b><small>Successful in 1m 12s</small></p></div>
-            <span class="merge">Merge pull request</span>
+            <span class="st" id="st"></span>
+            <p><b id="stText">Reckon is reading the diff</b><small>Reckon comprehension · Required</small></p>
+            <span class="merge" id="merge">Merge</span>
           </div>
         </div>
       </div>
-      <ol class="caps" id="caps">
-        <li><button type="button"><b>01</b> Opened</button><p>Reckon reads the diff as soon as the pull request opens.</p><i></i></li>
-        <li><button type="button"><b>02</b> Asked</button><p>It skips the noise and asks about the decisions that matter.</p><i></i></li>
-        <li><button type="button"><b>03</b> Explained</button><p>Anyone with write access answers, right in the thread.</p><i></i></li>
-        <li><button type="button"><b>04</b> Merged</button><p>When the answer holds up, the required check passes.</p><i></i></li>
-      </ol>
+      <div class="caps" id="caps">
+        <div class="track"><i id="fill"></i></div>
+        <button type="button" data-seek="0"><b>Opened</b>Reckon reads the diff when the pull request opens.</button>
+        <button type="button" data-seek="4"><b>Asked</b>It skips the noise and asks about what matters.</button>
+        <button type="button" data-seek="8"><b>Explained</b>Anyone with write access answers in the thread.</button>
+        <button type="button" data-seek="12"><b>Merged</b>When the answer holds up, the check passes.</button>
+      </div>
     </div>
   </section>
 
   <section class="statement">
     <div class="wrap">
       <p class="big">AI writes more of your code every week. <span>Review still passes, but fewer people can say how the code works. That gap shows up later, in an incident or a rewrite, when nobody remembers why it was built that way.</span></p>
-      <ol class="notes">
-        <li><b>17%</b><span>lower quiz scores for developers who learned a new library with AI help.</span><a href="https://www.anthropic.com/research/AI-assistance-coding-skills">Anthropic</a></li>
-        <li><b>19%</b><span>slower for experienced developers using AI tools, though they felt 20% faster.</span><a href="https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/">METR, 2025</a></li>
-        <li><b>319</b><span>knowledge workers: the more they trusted AI, the less they questioned its work.</span><a href="https://www.microsoft.com/en-us/research/publication/the-impact-of-generative-ai-on-critical-thinking-self-reported-reductions-in-cognitive-effort-and-confidence-effects-from-a-survey-of-knowledge-workers/">Microsoft &amp; CMU</a></li>
-      </ol>
+      <div class="notes">
+        <figure>
+          <svg viewBox="0 0 220 64" aria-hidden="true"><text x="0" y="14">Without AI</text><rect x="0" y="20" width="220" height="8" rx="2" class="g"/><text x="0" y="46">With AI</text><rect x="0" y="52" width="183" height="8" rx="2" class="a"/></svg>
+          <figcaption><b>17% lower</b> quiz scores for developers who learned a new library with AI help. <a href="https://www.anthropic.com/research/AI-assistance-coding-skills">Anthropic</a></figcaption>
+        </figure>
+        <figure>
+          <svg viewBox="0 0 220 64" aria-hidden="true"><line x1="110" y1="4" x2="110" y2="62" class="ax"/><text x="114" y="14">felt 20% faster</text><rect x="110" y="20" width="66" height="8" rx="2" class="g"/><text x="106" y="46" text-anchor="end">was 19% slower</text><rect x="47" y="52" width="63" height="8" rx="2" class="a"/></svg>
+          <figcaption><b>19% slower</b> for experienced developers using AI tools, while they believed they were faster. <a href="https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/">METR, 2025</a></figcaption>
+        </figure>
+        <figure>
+          <svg viewBox="0 0 220 64" aria-hidden="true"><line x1="0" y1="60" x2="220" y2="60" class="ax"/><path d="M4 12 C 70 18, 120 40, 216 54" class="ln"/><text x="216" y="12" text-anchor="end">more trust in AI,</text><text x="216" y="26" text-anchor="end">less questioning</text></svg>
+          <figcaption><b>319 knowledge workers.</b> The more they trusted AI, the less they questioned its work. <a href="https://www.microsoft.com/en-us/research/publication/the-impact-of-generative-ai-on-critical-thinking-self-reported-reductions-in-cognitive-effort-and-confidence-effects-from-a-survey-of-knowledge-workers/">Microsoft &amp; CMU</a></figcaption>
+        </figure>
+      </div>
     </div>
   </section>
 
   <section class="check" id="check">
     <div class="wrap">
-      <div class="head">
+      <div class="col">
         <p class="num">1.0 The check</p>
-        <h2>A short check on every pull request. <span>It runs where review already happens, so there’s nothing new to open.</span></h2>
+        <h2>A short check on every pull request. <span>It runs where review already happens.</span></h2>
+        <ul class="rules">
+          <li><b>Skips the noise.</b> Docs, lockfiles, config and tiny edits pass on their own.</li>
+          <li><b>Asks about decisions.</b> Why the code works the way it does, not what the syntax is.</li>
+          <li><b>Harder where it counts.</b> Files the rest of the codebase depends on get stricter questions.</li>
+          <li><b>Your team answers.</b> Anyone with write access can explain a change, not only its author.</li>
+          <li><b>Keeps up with pushes.</b> An answer carries forward when new commits don’t change the decision.</li>
+          <li><b>Blocks only if you want.</b> Make it required in a branch ruleset, or leave it advisory.</li>
+        </ul>
       </div>
-      <dl class="rules">
-        <div><dt>Skips the noise</dt><dd>Docs, lockfiles, config and tiny edits pass on their own.</dd></div>
-        <div><dt>Asks about decisions</dt><dd>Questions target why the code works the way it does, not its syntax.</dd></div>
-        <div><dt>Harder where it counts</dt><dd>Files the rest of the codebase depends on get stricter questions.</dd></div>
-        <div><dt>Your team answers</dt><dd>Anyone with write access can explain a change, not only its author.</dd></div>
-        <div><dt>Keeps up with pushes</dt><dd>An answer carries forward when new commits don’t change the decision.</dd></div>
-        <div><dt>Blocks only if you want</dt><dd>Make it a required check in a branch ruleset, or leave it advisory.</dd></div>
-      </dl>
+      <div class="diff">
+        <div class="dh">Files changed</div>
+        <div class="tri"><code>README.md</code><span>docs</span><em>skipped</em></div>
+        <div class="tri"><code>package-lock.json</code><span>lockfile</span><em>skipped</em></div>
+        <div class="tri"><code>config/redis.ts</code><span>config</span><em>skipped</em></div>
+        <div class="tri hot"><code>auth/limiter.ts</code><span>+38 −2</span><em>2 questions</em></div>
+        <pre class="code"><span class="l"><i>12</i> export async function allowLogin(ip: string) {</span>
+<span class="l add mark"><i>13</i>+  const key = `login:${ip}`;</span>
+<span class="note">Why count per IP instead of per account?</span>
+<span class="l add"><i>14</i>+  const tries = await redis.incr(key);</span>
+<span class="l add"><i>15</i>+  if (tries === 1) await redis.expire(key, 900);</span>
+<span class="l add mark"><i>16</i>+  if (tries > 5) throw new TooManyRequests(900);</span>
+<span class="note">How does the limiter decide to block a login?</span>
+<span class="l add"><i>17</i>+  return true;</span>
+<span class="l"><i>18</i> }</span></pre>
+      </div>
     </div>
   </section>
 
   <section class="map" id="map">
     <div class="wrap">
       <div class="head">
-        <p class="num">2.0 The map <span class="ea">Early access</span></p>
+        <p class="num">2.0 The map <span class="soft">Early access</span></p>
         <h2>See who understands what. <span>Every answer lands on a map of your codebase.</span></h2>
-        <p class="lede">Each explanation is recorded against the subsystem it covers. Over time you can see which parts your team can explain, which went stale after a rewrite, and where only one person knows how it works.</p>
+        <p class="lede">Each explanation is recorded against the subsystem it covers, and it fades as the code changes underneath it. So you can see which parts your team can explain, which went stale after a rewrite, and where only one person knows how it works.</p>
       </div>
 
-      <div class="kmap">
+      <div class="kmap" id="kmap" data-lens="cover">
         <div class="kbar">
-          <p><b>acme/api</b> <span>Knowledge map</span></p>
-          <p class="legend"><span><i class="c3"></i>Current</span><span><i class="c1"></i>Fading</span><span><i class="c0"></i>None</span></p>
+          <p><b>acme/api</b></p>
+          <div class="lenses" role="tablist">
+            <button role="tab" data-lens="cover" aria-selected="true">Coverage</button>
+            <button role="tab" data-lens="bus">Bus factor</button>
+            <button role="tab" data-lens="stale">Gone stale</button>
+            <button role="tab" data-lens="ask">Who to ask</button>
+          </div>
         </div>
-        <div class="grid" role="table" aria-label="Who understands each subsystem">
-          <div class="gh" role="row"><span role="columnheader">Subsystem</span><span class="ppl" role="columnheader"><b class="m">M</b><b class="p">P</b><b class="j">J</b><b class="a">A</b><b class="k">K</b></span><span role="columnheader">Status</span></div>
-          <div class="gr" role="row"><span>Auth &amp; sessions<small>2.1k lines</small></span><span class="ppl"><i class="c3" data-r="Maya · explained in #142 · 3 days ago"></i><i class="c0"></i><i class="c2" data-r="Jon · explained in #97 · 5 weeks ago · 3 changes since"></i><i class="c0"></i><i class="c0"></i></span><span class="ok">2 people</span></div>
-          <div class="gr" role="row"><span>Rate limiting<small>380 lines</small></span><span class="ppl"><i class="c3" data-r="Maya · explained in #142 · 3 days ago"></i><i class="c0"></i><i class="c0"></i><i class="c0"></i><i class="c0"></i></span><span class="bad">Only Maya</span></div>
-          <div class="gr" role="row"><span>Billing<small>4.6k lines</small></span><span class="ppl"><i class="c0"></i><i class="c1" data-r="Priya · explained in #61 · 4 months ago · 14 changes since"></i><i class="c0"></i><i class="c0"></i><i class="c0"></i></span><span class="warn">Stale · 14 changes since</span></div>
-          <div class="gr" role="row"><span>Persistence<small>3.3k lines</small></span><span class="ppl"><i class="c0"></i><i class="c3" data-r="Priya · explained in #171 · 1 week ago"></i><i class="c0"></i><i class="c3" data-r="Ana · explained in #166 · 2 weeks ago"></i><i class="c2" data-r="Kai · explained in #120 · 6 weeks ago · 2 changes since"></i></span><span class="ok">3 people</span></div>
-          <div class="gr" role="row"><span>Webhooks<small>900 lines</small></span><span class="ppl"><i class="c0"></i><i class="c0"></i><i class="c0"></i><i class="c0"></i><i class="c0"></i></span><span class="bad">Nobody yet</span></div>
-          <div class="gr" role="row"><span>Search index<small>1.4k lines</small></span><span class="ppl"><i class="c0"></i><i class="c0"></i><i class="c3" data-r="Jon · explained in #158 · 2 weeks ago"></i><i class="c2" data-r="Ana · explained in #133 · 1 month ago · 1 change since"></i><i class="c0"></i></span><span class="ok">2 people</span></div>
+        <div class="kbody">
+          <div class="tree" id="tree">
+            <button class="tile stale" data-k="billing" style="grid-area:1/1/5/6"><b>Billing</b><span class="sz">4.6k lines</span><span class="ask">Ask Priya, but it’s changed a lot</span><span class="who"><i class="p">P</i></span></button>
+            <button class="tile full" data-k="persist" style="grid-area:1/6/4/10"><b>Persistence</b><span class="sz">3.3k lines</span><span class="ask">Ask Priya or Ana</span><span class="who"><i class="p">P</i><i class="a">A</i><i class="k">K</i></span></button>
+            <button class="tile full" data-k="search" style="grid-area:1/10/4/13"><b>Search index</b><span class="sz">1.4k lines</span><span class="ask">Ask Jon</span><span class="who"><i class="j">J</i><i class="a">A</i></span></button>
+            <button class="tile full" data-k="auth" style="grid-area:4/6/7/10"><b>Auth &amp; sessions</b><span class="sz">2.1k lines</span><span class="ask">Ask Maya</span><span class="who"><i class="m">M</i><i class="j">J</i></span></button>
+            <button class="tile one" data-k="notify" style="grid-area:4/10/7/13"><b>Notifications</b><span class="sz">1.1k lines</span><span class="ask">Ask Kai</span><span class="who"><i class="k">K</i></span></button>
+            <button class="tile none" data-k="hooks" style="grid-area:5/1/7/4"><b>Webhooks</b><span class="sz">900 lines</span><span class="ask">Nobody yet</span><span class="who"></span></button>
+            <button class="tile one" data-k="limit" style="grid-area:5/4/7/6"><b>Rate limiting</b><span class="sz">380 lines</span><span class="ask">Ask Maya</span><span class="who"><i class="m">M</i></span></button>
+          </div>
+          <aside class="side" id="side" aria-live="polite"></aside>
         </div>
-        <div class="finds">
-          <div class="fd crit"><p><b>Billing has gone stale.</b> 14 changes landed since anyone explained it.</p><p class="fix">Ask someone other than the author to answer the next billing pull request. <a>#188</a> <a>#191</a></p></div>
-          <div class="fd"><p><b>Only Maya understands rate limiting.</b> One person leaving takes it with them.</p><p class="fix">Route the next limiter change to Jon or Kai. <a>#142</a></p></div>
-        </div>
+        <p class="lensnote" id="lensnote"></p>
       </div>
-      <p class="hint">Hover a cell to see the pull request behind it. Example data.</p>
-
-      <div class="uses">
-        <div><h3>Find your bus factor early</h3><p>Spot the parts only one person can explain while that person is still on the team.</p></div>
-        <div><h3>Watch understanding fade</h3><p>Knowledge decays as code changes under it, so a rewritten area shows up stale, not just old.</p></div>
-        <div><h3>Onboard by asking the right person</h3><p>New hires see who can explain each area, with the pull requests where they did.</p></div>
-        <div><h3>Know who to call in an incident</h3><p>When billing breaks at 2am, see who explained it most recently.</p></div>
-      </div>
+      <p class="hint">Example data. Click a subsystem for the detail.</p>
     </div>
   </section>
 
@@ -139,20 +165,23 @@
     <div class="wrap">
       <div class="head">
         <p class="num">Demo</p>
-        <h2>Try answering one. <span>It’s the question from #142.</span></h2>
-        <p class="lede">Answer it the way you’d explain it to a teammate. The key ideas light up as you cover them.</p>
-        <p class="fine">This demo looks for key ideas in your browser. The real check uses a language model. It’s good, but it can be wrong.</p>
+        <h2>Try answering one. <span>This is how it looks on the pull request.</span></h2>
+        <p class="lede">Reply the way you’d explain it to a teammate. This demo grades in your browser by looking for key ideas. The real grader is a language model, and it can be wrong.</p>
       </div>
-      <div class="panel">
-        <p class="q"><span class="av bot"><img src="assets/logo/reckon-axolotl.png" alt=""></span>How does the limiter decide to block a login, and why per IP?</p>
-        <textarea id="answer" rows="5" placeholder="In your own words…"></textarea>
-        <ul class="ideas" id="ideas"></ul>
-        <div class="row">
-          <button class="btn" id="check" type="button">Check answer</button>
-          <button class="btn quiet" type="button" data-sample="Adds rate limiting to make login more secure.">Vague example</button>
-          <button class="btn quiet" type="button" data-sample="It counts login attempts per IP in a Redis sliding window. After 5 in 15 minutes it replies 429 with Retry-After, so a bot with stolen credentials can’t brute-force logins.">Good example</button>
-        </div>
-        <p class="verdict" id="verdict" role="status"></p>
+      <div class="thread" id="thread">
+        <div class="ev2"><span class="av bot"><img src="assets/logo/reckon-axolotl.png" alt=""></span><div class="box"><p class="h"><b>reckon-review</b> <span class="badge">bot</span> commented</p>
+          <p class="t"><b>Reckon: explain to merge</b></p>
+          <p>Quick gut check before this goes in. Explain the reasoning here the way you would to a teammate, not by restating what changed.</p>
+          <p>A few things to cover:</p>
+          <ul><li>How the limiter decides to block a login</li><li>Why it counts per IP instead of per account</li></ul>
+          <p>Reply right here in the thread. A separate grader reads it, and the merge stays put until it passes.</p></div></div>
+        <div id="replies"></div>
+        <div class="ev2 compose"><span class="av you">You</span><div class="box">
+          <div class="ctabs"><span class="on">Write</span><span>Preview</span></div>
+          <textarea id="answer" rows="4" placeholder="Leave a comment"></textarea>
+          <div class="cfoot"><p>Fill in <button type="button" class="lnk" data-sample="Adds rate limiting to make login more secure.">a vague answer</button> or <button type="button" class="lnk" data-sample="It counts failed logins per IP in a Redis key that expires after 15 minutes. After 5 tries it returns 429 with Retry-After. It's per IP so an attacker guessing passwords can't lock a real user out of their own account.">a good one</button></p><button class="gbtn" id="send" type="button">Comment</button></div>
+        </div></div>
+        <div class="mergebox demo"><span class="st" id="dst"></span><p><b id="dtext">Waiting for an explanation</b><small>Reckon comprehension · Required</small></p><span class="merge" id="dmerge">Merge</span></div>
       </div>
     </div>
   </section>
