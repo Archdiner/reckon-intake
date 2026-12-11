@@ -87,7 +87,7 @@ a:hover .arr, button:hover .arr { transform: translateX(2px); }
 .badge { font-size: 11px; border: 1px solid #30363D; border-radius: 999px; padding: 0 6px; }
 .av { width: 30px; height: 30px; flex: none; border-radius: 50%; display: grid; place-items: center; font: 600 12px "Geist", sans-serif; }
 .av.m { background: #E8B4A6; color: #5A2A1F; }
-.av.bot { background: #0E3B52; } .av.bot img { width: 20px; height: 20px; }
+.av.bot { background: #E8F7FA; } .av.bot img { width: 22px; height: 22px; }
 .files { display: flex; flex-wrap: wrap; gap: 6px; }
 .files span { font: 11.5px "Geist Mono", monospace; padding: 2px 8px; border-radius: 6px; border: 1px solid #30363D; }
 .files .skip { color: #7D8590; text-decoration: line-through; text-decoration-color: rgba(125, 133, 144, .6); }

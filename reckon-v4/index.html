@@ -6,8 +6,8 @@
 <title>Reckon: know what you’re merging</title>
 <meta name="description" content="Reckon asks your team to explain the decisions in each pull request before it merges. Every answer builds a map of who understands your codebase. Free in beta.">
 <meta name="theme-color" content="#0B0D0E">
-<link rel="icon" href="assets/logo/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="assets/logo/favicon-32.png" sizes="32x32">
+<link rel="icon" href="assets/logo/favicon-64.png" sizes="64x64">
 <link rel="apple-touch-icon" href="assets/logo/apple-touch-icon.png">
 <link rel="preload" href="fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css?v=__V__">
@@ -18,7 +18,7 @@
 
 <header class="nav">
   <div class="wrap">
-    <a class="brand" href="#top"><img src="assets/logo/reckon-puffer.svg" width="24" height="24" alt="">Reckon</a>
+    <a class="brand" href="#top"><img src="assets/logo/reckon-axolotl.png" width="24" height="24" alt="">Reckon</a>
     <nav class="links"><a href="#check">The check</a><a href="#map">The map</a><a href="#try">Demo</a><a href="#faq">FAQ</a></nav>
     <a class="btn sm" href="https://github.com/apps/reckon-review/installations/new">Install on GitHub</a>
   </div>
@@ -46,12 +46,12 @@
           </div>
           <ol class="tl">
             <li class="ev"><span class="av m">M</span><div><p class="h"><b>maya</b> opened this pull request <time>4m ago</time></p><p>Limits failed logins so a single client can’t hammer the auth endpoint.</p></div></li>
-            <li class="ev s1"><span class="av bot"><img src="assets/logo/reckon-puffer.svg" alt=""></span><div><p class="h"><b>reckon-review</b> <span class="badge">bot</span> commented <time>4m ago</time></p>
+            <li class="ev s1"><span class="av bot"><img src="assets/logo/reckon-axolotl.png" alt=""></span><div><p class="h"><b>reckon-review</b> <span class="badge">bot</span> commented <time>4m ago</time></p>
               <p class="files"><span class="skip">README.md</span><span class="skip">package-lock.json</span><span class="hot">auth/limiter.ts</span></p>
               <p>Two decisions in <code>auth/limiter.ts</code> need an explanation before this merges:</p>
               <ol><li>How does the limiter decide to block a login?</li><li>Why limit per IP instead of per account?</li></ol></div></li>
             <li class="ev s2"><span class="av m">M</span><div><p class="h"><b>maya</b> replied <time>1m ago</time></p><p>It counts failed logins per IP in a Redis window. Five in 15 minutes gets a 429 with Retry-After. Per IP, so an attacker can’t lock a real user out of their own account.</p></div></li>
-            <li class="ev s3"><span class="av bot"><img src="assets/logo/reckon-puffer.svg" alt=""></span><div><p class="h"><b>reckon-review</b> <span class="badge">bot</span> <time>just now</time></p><p class="pass">That covers how it counts, what it’s keyed on and why. Check passed.</p></div></li>
+            <li class="ev s3"><span class="av bot"><img src="assets/logo/reckon-axolotl.png" alt=""></span><div><p class="h"><b>reckon-review</b> <span class="badge">bot</span> <time>just now</time></p><p class="pass">That covers how it counts, what it’s keyed on and why. Check passed.</p></div></li>
           </ol>
           <div class="mergebox">
             <div class="row"><span class="st"></span><p><b><em class="a">Reckon is reading the diff</em><em class="w">Waiting for an explanation</em><em class="ok">Reckon comprehension passed</em></b><small>Required</small></p></div>
@@ -144,7 +144,7 @@
         <p class="fine">This demo looks for key ideas in your browser. The real check uses a language model. It’s good, but it can be wrong.</p>
       </div>
       <div class="panel">
-        <p class="q"><span class="av bot"><img src="assets/logo/reckon-puffer.svg" alt=""></span>How does the limiter decide to block a login, and why per IP?</p>
+        <p class="q"><span class="av bot"><img src="assets/logo/reckon-axolotl.png" alt=""></span>How does the limiter decide to block a login, and why per IP?</p>
         <textarea id="answer" rows="5" placeholder="In your own words…"></textarea>
         <ul class="ideas" id="ideas"></ul>
         <div class="row">
@@ -191,7 +191,7 @@
 
 <footer class="foot">
   <div class="wrap">
-    <a class="brand" href="#top"><img src="assets/logo/reckon-puffer.svg" width="20" height="20" alt="">Reckon</a>
+    <a class="brand" href="#top"><img src="assets/logo/reckon-axolotl.png" width="20" height="20" alt="">Reckon</a>
     <nav><a href="/faq">FAQ</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:helpreckonreview@gmail.com">Contact</a><a href="https://github.com/apps/reckon-review">GitHub app</a></nav>
     <p>© 2026 Reckon</p>
   </div>
