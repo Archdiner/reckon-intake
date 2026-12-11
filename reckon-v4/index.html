@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Reckon Review — keep your mind growing while you code</title>
-<meta name="description" content="Coding agents make it easy to hand off the thinking. Reckon breaks every pull request into the decisions inside it and holds the merge until someone can explain the ones that matter.">
+<title>Reckon Review: know what you’re merging</title>
+<meta name="description" content="Reckon reads each pull request, picks out the decisions that matter, and asks someone on your team to explain them before it merges. Free while in beta.">
 <meta name="theme-color" content="#0c4f5f">
 <link rel="icon" href="assets/logo/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="assets/logo/favicon-32.png" sizes="32x32">
@@ -16,13 +16,14 @@
 </head>
 <body>
 <canvas id="world" aria-hidden="true"></canvas>
+<canvas id="water" aria-hidden="true"></canvas>
 <canvas id="fx" aria-hidden="true"></canvas>
 
 <header class="nav" id="nav">
   <a class="brand" href="#top" aria-label="Reckon Review, home"><img class="mark" src="assets/logo/reckon-puffer.svg" width="30" height="30" alt=""><span>reckon <em>review</em></span></a>
   <nav class="links">
-    <a href="#demo">Demo</a>
-    <a href="#grow">Growth</a>
+    <a href="#github">On GitHub</a>
+    <a href="#demo">Try it</a>
     <a href="#how">How it works</a>
     <a class="btn sm" href="https://github.com/apps/reckon-review/installations/new"><span>Install on GitHub</span></a>
   </nav>
@@ -37,30 +38,25 @@
 <main id="top">
   <section class="hero ink-dark" data-sec="hero" data-label="Surface">
     <div class="copy">
-      <h1 class="t1">Keep your mind growing <span class="nowrap">while you code.</span></h1>
-      <p class="t3 lead">Coding agents make it easy to hand off the thinking. Reckon breaks every pull request into the decisions inside it, and holds the merge until someone can explain the ones that matter.</p>
+      <h1 class="t1">Know what you’re merging.</h1>
+      <p class="t3 lead">AI writes more of your code every week. Reckon reads each pull request, picks out the few decisions that matter, and asks someone on your team to explain them before it merges.</p>
       <div class="cta"><a class="btn" href="https://github.com/apps/reckon-review/installations/new"><span>Install on GitHub</span></a><a class="link" href="#demo">Try the demo <i>↓</i></a></div>
-      <p class="t4 muted">Free during the beta. Works on any PR, whoever or whatever wrote it.</p>
+      <p class="t4 muted">Free while in beta. Works on any pull request, whoever wrote it.</p>
     </div>
     <div class="lane"><div class="spot" data-r="1.22"></div></div>
-    <a class="dive t4" href="#why"><span>Scroll to dive</span><i></i></a>
+    <a class="dive t4" href="#why"><span>Scroll down</span><i></i></a>
   </section>
 
   <section class="why ink-dark" id="why" data-sec="why" data-label="Shallows">
     <div class="copy">
-      <h2 class="t2">Offloading is easy. <span class="nowrap">Understanding isn’t.</span></h2>
+      <h2 class="t2">It’s easy to merge code you don’t understand.</h2>
       <div class="stats">
-        <p class="stat"><b class="num">17%</b><span>lower quiz scores for developers who learned a new library with AI help, tested minutes later. <a class="src" href="https://www.anthropic.com/research/AI-assistance-coding-skills">Anthropic ↗</a></span></p>
-        <p class="stat"><b class="num">19%</b><span>slower for experienced developers using AI tools, who still believed they’d been sped up by 20%. <a class="src" href="https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/">METR, 2025 ↗</a></span></p>
-        <p class="stat"><b class="num">less</b><span>critical thinking reported by people who trusted the AI more. <a class="src" href="https://www.microsoft.com/en-us/research/publication/the-impact-of-generative-ai-on-critical-thinking-self-reported-reductions-in-cognitive-effort-and-confidence-effects-from-a-survey-of-knowledge-workers/">Microsoft Research &amp; CMU, 2025 ↗</a></span></p>
+        <p class="stat"><b class="num">17%</b><span>lower quiz scores for developers who learned a new library with AI help. <a class="src" href="https://www.anthropic.com/research/AI-assistance-coding-skills">Anthropic ↗</a></span></p>
+        <p class="stat"><b class="num">19%</b><span>slower for experienced developers using AI tools, though they felt 20% faster. <a class="src" href="https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/">METR, 2025 ↗</a></span></p>
+        <p class="stat"><b class="num">319</b><span>knowledge workers surveyed. The more they trusted the AI, the less they questioned its work. <a class="src" href="https://www.microsoft.com/en-us/research/publication/the-impact-of-generative-ai-on-critical-thinking-self-reported-reductions-in-cognitive-effort-and-confidence-effects-from-a-survey-of-knowledge-workers/">Microsoft Research &amp; CMU ↗</a></span></p>
       </div>
-      <p class="t3 coda">Every decision you merge without understanding settles like silt. Quietly, until you can’t see the bottom of your own code.</p>
-      <ul class="key t4" aria-label="What things mean on this page">
-        <li><i class="k-silt"></i>silt: a decision nobody has explained</li>
-        <li><i class="k-coral"></i>coral spines: the puffer is alarmed</li>
-        <li><i class="k-teal"></i>bright teal: understood</li>
-        <li><i class="k-light"></i>light and bubbles: progress</li>
-      </ul>
+      <p class="t3 coda">Every change you merge without understanding is a part of your own code you can’t explain later. Here, that shows up as silt.</p>
+      <p class="key t4"><span><i class="k-silt"></i>Silt is a decision nobody has explained.</span> <span><i class="k-coral"></i>Coral spines mean the puffer is worried.</span> <span><i class="k-teal"></i>Teal means someone understands it.</span></p>
     </div>
     <div class="lane"><div class="spot" data-r=".82"></div></div>
   </section>
@@ -68,25 +64,53 @@
   <section class="story ink-light" id="story" data-sec="story" data-label="Silt">
     <div class="stage">
       <div class="caps">
-        <div class="cap" data-k="0"><p class="step t4">1 / 3</p><h2 class="t2">The agent decides. You merge.</h2><p class="t3">It picked a retry strategy, a rate limit and a cache. You skimmed the diff. Each choice sinks into your codebase like silt.</p></div>
-        <div class="cap" data-k="1"><p class="step t4">2 / 3</p><h2 class="t2">Reckon finds the ones that matter.</h2><p class="t3">Docs and config-only changes sink and pass. Code that many files lean on, the kind that pages you at 2am, gets flagged, and the puffer puffs up.</p></div>
-        <div class="cap" data-k="2"><p class="step t4">3 / 3</p><h2 class="t2">You explain. The water clears.</h2><p class="t3">One good answer from anyone with write access unlocks the merge. The puffer relaxes. Three weeks later, you can still say why.</p></div>
+        <div class="cap" data-k="0"><p class="step t4">1 / 3</p><h2 class="t2">An agent writes it. You merge it.</h2><p class="t3">It chose how to retry Redis, how to limit logins, and what to send back. You skimmed the diff and clicked merge.</p></div>
+        <div class="cap" data-k="1"><p class="step t4">2 / 3</p><h2 class="t2">Reckon picks out what matters.</h2><p class="t3">Docs, config and tiny edits pass on their own. The decisions that carry weight get flagged, and the merge waits.</p></div>
+        <div class="cap" data-k="2"><p class="step t4">3 / 3</p><h2 class="t2">Someone explains it. It merges.</h2><p class="t3">One good answer from a teammate with write access is enough. Push a small fix afterwards and nobody gets asked twice.</p></div>
       </div>
       <p class="pr t4" id="pr"><span class="mono">#142</span> add rate-limiter to auth <b id="prState" class="blocked">merge blocked</b></p>
       <div class="lane"><div class="spot" data-r=".86" id="storySpot"></div></div>
     </div>
   </section>
 
+  <section class="gh ink-light" id="github" data-sec="gh" data-label="Pull request">
+    <div class="copy">
+      <h2 class="t2">What your team sees</h2>
+      <p class="t3 muted">Reckon adds a check to the pull request and posts a few questions. You reply in the thread, like any review comment. When the answer holds up, the check turns green.</p>
+      <div class="thread" aria-label="Example pull request conversation">
+        <article class="cmt">
+          <header><img src="assets/logo/reckon-puffer.svg" width="22" height="22" alt=""><b>reckon-review</b><span class="bot">bot</span><span class="when">commented</span></header>
+          <div class="body">
+            <h3>🌊 Reckon: explain to merge</h3>
+            <p>Before this merges, walk me through it in your own words. How it works and why, not a recap of the diff.</p>
+            <p>A few things to cover:</p>
+            <ul><li>How does the limiter decide to block a login, and where is the count kept?</li><li>Why limit per IP instead of per account?</li><li>What happens to Redis calls that fail?</li></ul>
+          </div>
+        </article>
+        <article class="cmt you">
+          <header><span class="av">M</span><b>maya</b><span class="when">replied</span></header>
+          <div class="body"><p>It counts attempts per IP in a Redis sliding window. Over 5 in 15 minutes it returns 429 with Retry-After…</p></div>
+        </article>
+        <article class="cmt">
+          <header><img src="assets/logo/reckon-puffer.svg" width="22" height="22" alt=""><b>reckon-review</b><span class="bot">bot</span><span class="when">commented</span></header>
+          <div class="body"><h3>✧ You explained it. Merge unblocked.</h3><p>Nice work, @maya.</p></div>
+        </article>
+        <div class="checks"><span class="ok" aria-hidden="true">✓</span><b>Reckon comprehension</b><span>Comprehension passed</span></div>
+      </div>
+    </div>
+    <div class="lane"><div class="spot" data-r=".62" id="ghSpot"></div></div>
+  </section>
+
   <section class="demo ink-light" id="demo" data-sec="demo" data-label="Decisions">
     <div class="copy">
       <h2 class="t2">Try it.</h2>
-      <p class="t3 muted">This is the question Reckon would ask on that PR. Answer like you’re telling a teammate.</p>
+      <p class="t3 muted">Here’s a question Reckon might ask on that pull request. Answer it the way you’d explain it to a teammate.</p>
       <p class="q t3"><span class="mono">#142</span> How does the limiter decide to block a login, and why per IP?</p>
       <label class="sr" for="answer">Your answer</label>
       <div class="box"><textarea id="answer" class="t3" rows="4" placeholder="In your own words…"></textarea></div>
       <div class="actions"><button class="btn" id="check"><span>Check my answer</span></button><button class="chip" id="tryVague">Try a vague one</button><button class="chip" id="tryGood">Try a good one</button></div>
       <p class="verdict t3" id="verdict" aria-live="polite"></p>
-      <p class="t4 muted fine">Each idea you cover lights up and the puffer relaxes. This demo grades in your browser with keyword checks; the real grader is automated and not perfect.</p>
+      <p class="t4 muted fine">This demo just looks for key ideas in your answer, right in your browser. The real check uses a language model. It’s good, but it can be wrong.</p>
     </div>
     <div class="lane"><div class="spot" data-r=".86" id="demoSpot"></div></div>
   </section>
@@ -94,11 +118,11 @@
   <section class="grow ink-light" id="grow" data-sec="grow" data-label="Clearing">
     <div class="stage">
       <div class="copy">
-        <h2 class="t2">Clear water, week by week. <span class="tag">coming</span></h2>
-        <p class="t3 muted">Reckon will keep a map of your codebase: what you can explain, what you accepted without a word, what you never looked at. Each dot around the puffer is one decision that week.</p>
+        <h2 class="t2">See what your team understands <span class="tag">later</span></h2>
+        <p class="t3 muted">We’re working on a map of your codebase: what someone has explained, what got merged without a word, and what nobody has looked at. Each dot around the puffer is one decision.</p>
         <div class="weeks"><input type="range" id="week" min="1" max="8" step="1" value="1" aria-label="Week"><div class="wk t4"><span>Week 1</span><span>Week 8</span></div></div>
         <p class="readout t3" id="readout"></p>
-        <p class="t4 muted fine">Example data. Sorting decisions into explained, accepted and never looked at, including from your coding-agent sessions, is a concept and not part of Reckon today.</p>
+        <p class="t4 muted fine">Made-up numbers. This map isn’t part of Reckon yet.</p>
       </div>
       <div class="lane"><div class="spot" data-r=".72" id="growSpot"></div></div>
     </div>
@@ -107,13 +131,13 @@
   <section class="how ink-light" id="how" data-sec="how" data-label="Clear water">
     <div class="copy">
       <h2 class="t2">How it works</h2>
-      <dl class="facts t3">
-        <div><dt>Install</dt><dd>Add the GitHub App. It sets a ruleset on your default branch that requires the Reckon check, or runs as advisory without admin permission.</dd></div>
-        <div><dt>Skips</dt><dd>Docs, lockfiles, tiny diffs and style-only changes pass on their own.</dd></div>
-        <div><dt>Privacy</dt><dd>Reads the diff and your answer. Never runs your code, never stores your source, never trains on either.</dd></div>
-        <div><dt>Price</dt><dd>Free during the beta.</dd></div>
+      <dl class="facts">
+        <div><dt>Install</dt><dd>Add the GitHub app. It makes your main branch require the Reckon check. Without admin access it still asks, but won’t block.</dd></div>
+        <div><dt>What it skips</dt><dd>Docs, lockfiles, styles, config, tests, and changes under eight lines pass on their own.</dd></div>
+        <div><dt>What it reads</dt><dd>The diff and your team’s replies. It sends them to OpenAI to write the questions and grade the answers. It never runs your code or keeps a copy of it.</dd></div>
+        <div><dt>Price</dt><dd>Free while in beta.</dd></div>
       </dl>
-      <div class="cta"><a class="btn" href="https://github.com/apps/reckon-review/installations/new"><span>Install on GitHub</span></a><a class="link" href="https://reckonreview.dev/privacy">Privacy policy</a></div>
+      <div class="cta"><a class="btn" href="https://github.com/apps/reckon-review/installations/new"><span>Install on GitHub</span></a><a class="link" href="/faq">Questions? Read the FAQ</a></div>
     </div>
     <div class="lane"><div class="spot" data-r=".7"></div></div>
   </section>
@@ -121,14 +145,15 @@
   <footer class="foot ink-light" id="foot" data-sec="foot" data-label="Seabed">
     <div class="copy">
       <a class="brand" href="#top"><img class="mark" src="assets/logo/reckon-puffer.svg" width="30" height="30" alt=""><span>reckon <em>review</em></span></a>
-      <p class="t4">Understand what you merge. A GitHub App, in beta.</p>
-      <nav class="t4"><a href="https://reckonreview.dev/faq">FAQ</a><a href="https://reckonreview.dev/privacy">Privacy</a><a href="https://reckonreview.dev/terms">Terms</a><a href="mailto:helpreckonreview@gmail.com">Contact</a><a href="https://github.com/apps/reckon-review">GitHub</a></nav>
+      <p class="t4">A GitHub app, in beta. Tap the puffer to wake it.</p>
+      <nav class="t4"><a href="/faq">FAQ</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:helpreckonreview@gmail.com">Contact</a><a href="https://github.com/apps/reckon-review">GitHub</a></nav>
     </div>
     <div class="lane"><div class="spot" data-r=".6"></div></div>
   </footer>
 </main>
 
 <script src="puffer.js"></script>
+<script src="water.js"></script>
 <script src="world.js"></script>
 <script src="app.js"></script>
 </body>

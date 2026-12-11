@@ -11,7 +11,7 @@ function mixc(a,b,t){return [lerp(a[0],b[0],t),lerp(a[1],b[1],t),lerp(a[2],b[2],
 function rnd(seed){let s=seed>>>0||1;return function(){s=(s*1664525+1013904223)>>>0;return s/4294967296;};}
 
 function World(canvas){this.c=canvas;this.x=canvas.getContext("2d");this.stops=[[0,hx("#E2F7F9")],[1,hx("#062A33")]];this.t=0;
-  this.parts=[];this.silt=[];this.props=[];this.ripples=[];this.murk=0;this.clarity=0;this.pointer={x:-999,y:-999,vx:0,vy:0,on:false};this.docH=1;this.sy=0;this.dpr=1;}
+  this.parts=[];this.silt=[];this.props=[];this.water=null;this.fl={u:0,v:0};this.murk=0;this.clarity=0;this.pointer={x:-999,y:-999,vx:0,vy:0,on:false};this.docH=1;this.sy=0;this.dpr=1;}
 World.prototype.size=function(W,H,docH,stops){
   this.W=W;this.H=H;this.docH=docH;this.stops=stops.map(s=>[s[0],hx(s[1])]);
   this.dpr=W>1000?.7:.85; /* the water is soft (gradients, light, silt, far reef): drawing it under 1x reads as depth of field and costs a third as much per frame */this.c.width=Math.round(W*this.dpr);this.c.height=Math.round(H*this.dpr);this.c.style.width=W+"px";this.c.style.height=H+"px";
@@ -37,24 +37,24 @@ World.prototype.buildProps=function(W,docH){const R=rnd(31),P=[];const mobile=W<
   [[zN,.95,"kelp",1.25],[zN,.9,"coral",1.1],[zN,.99,"rock",1.3],[zN,.83,"kelp",.9],[zF,.66,"kelp",1],[zF,.74,"fan",.9],[zN,.04,"kelp",1.1],[zN,.0,"rock",1.2]].forEach((c,i)=>add(c[0],W*c[1],H*1.02,c[2],c[3],i+11));
   [[zN,.07,"kelp",1.3],[zN,.15,"coral",1],[zN,.58,"rock",1.4],[zN,.7,"kelp",1.1],[zN,.93,"kelp",1.4],[zN,.86,"fan",1.1],[zF,.4,"kelp",1],[zF,.3,"rock",1.1]].forEach((c,i)=>add(c[0],W*c[1],H-30+end*c[0],c[2],c[3],i+31));
   this.props=P;};
-World.prototype.ripple=function(x,y,s){if(this.ripples.length>24)this.ripples.shift();this.ripples.push({x,y,t:0,s:s||1});
-  // the water moves: push nearby particles away
-  const k=s||1;for(const a of [this.parts,this.silt])for(const p of a){const dx=p.x-x,dy=p.y-y,d2=dx*dx+dy*dy;if(d2<160*160*k){const d=Math.sqrt(d2)+1,f=(1-d/(160*Math.sqrt(k)))*18*k;p.dx+=dx/d*f;p.dy+=dy/d*f;}}};
+World.prototype.ripple=function(x,y,s){if(this.water)this.water.drop(x,y,s||1);};
 World.prototype.update=function(dt,sy,murk,clarity,reduce){this.t+=reduce?0:dt;const dsy=sy-this.sy;this.sy=sy;
   this.murk=lerp(this.murk,murk,1-Math.exp(-dt*2.2));this.clarity=lerp(this.clarity,clarity,1-Math.exp(-dt*2));
-  const W=this.W,H=this.H,P=this.pointer,t=this.t;if(reduce)return;
-  const stir=(p)=>{if(!P.on)return;const dx=p.x-P.x,dy=p.y-P.y,d2=dx*dx+dy*dy;if(d2<120*120){const d=Math.sqrt(d2)+1,f=(1-d/120);
-      p.dx+=(P.vx*.05+dx/d*30*Math.min(1,Math.hypot(P.vx,P.vy)/400))*f*dt*6;p.dy+=(P.vy*.05+dy/d*30*Math.min(1,Math.hypot(P.vx,P.vy)/400))*f*dt*6;
-      p.dx+=-dy/d*f*dt*14;p.dy+=dx/d*f*dt*14;}}; // a little swirl around the cursor
+  const W=this.W,H=this.H,P=this.pointer,t=this.t,wt=this.water,fl=this.fl;if(reduce)return;
+  // particles are carried by the water; near ones (high z) follow it closely, far ones barely
+  const stir=(p)=>{if(!wt)return;wt.flow(p.x,p.y,fl);const k=1-Math.exp(-dt*3.2*p.z);p.dx+=(fl.u*p.z-p.dx)*k;p.dy+=(fl.v*p.z-p.dy)*k;};
   for(const p of this.parts){stir(p);p.x+=(Math.sin(t*.3+p.ph)*4+p.dx)*dt;p.y+=(6*p.z+Math.cos(t*.25+p.ph)*3+p.dy)*dt-dsy*p.z*.9;
-    p.dx*=Math.exp(-dt*1.6);p.dy*=Math.exp(-dt*1.6);if(p.y>H+10)p.y-=H+20;if(p.y<-10)p.y+=H+20;if(p.x<-10)p.x+=W+20;if(p.x>W+10)p.x-=W+20;}
+    if(p.y>H+10)p.y-=H+20;if(p.y<-10)p.y+=H+20;if(p.x<-10)p.x+=W+20;if(p.x>W+10)p.x-=W+20;}
   for(const p of this.silt){stir(p);p.x+=(Math.sin(t*.2+p.ph)*7+p.dx)*dt;p.y+=(Math.sin(t*.17+p.ph*2)*5+2+p.dy)*dt-dsy*p.z;
-    p.dx*=Math.exp(-dt*1.1);p.dy*=Math.exp(-dt*1.1);if(p.y>H+10)p.y-=H+20;if(p.y<-10)p.y+=H+20;if(p.x<-10)p.x+=W+20;if(p.x>W+10)p.x-=W+20;}
-  this.ripples=this.ripples.filter(r=>(r.t+=dt)<1.6);
+    if(p.y>H+10)p.y-=H+20;if(p.y<-10)p.y+=H+20;if(p.x<-10)p.x+=W+20;if(p.x>W+10)p.x-=W+20;}
   for(const s of this.schools||[]){s.x+=s.dir*s.sp*dt;if(s.x>W+160)s.x=-160;if(s.x<-160)s.x=W+160;const sy0=s.y-sy*s.z;
     for(const f of s.fish){const fx=s.x+f.ox+Math.sin(t*.7+f.ph)*10,fy=sy0+f.oy+Math.sin(t*.9+f.ph*2)*6;
-      if(P.on){const dx=fx+f.dx-P.x,dy=fy+f.dy-P.y,d=Math.hypot(dx,dy);if(d<130){const k=(1-d/130)*260*dt;f.dx+=dx/(d+1)*k;f.dy+=dy/(d+1)*k;}} // they dart away from your cursor
-      f.dx*=Math.exp(-dt*.9);f.dy*=Math.exp(-dt*.9);}}};
+      if(P.on){const dx=fx+f.dx-P.x,dy=fy+f.dy-P.y,d=Math.hypot(dx,dy);if(d<140){const k=(1-d/140)*(300+Math.hypot(P.vx,P.vy)*.4)*dt;f.dx+=dx/(d+1)*k;f.dy+=dy/(d+1)*k;}} // they dart away from your cursor
+      if(wt){wt.flow(fx+f.dx,fy+f.dy,fl);f.dx+=fl.u*dt*.8;f.dy+=fl.v*dt*.8;}
+      f.dx*=Math.exp(-dt*.9);f.dy*=Math.exp(-dt*.9);}}
+  // kelp and fans bend with the current: a damped spring per plant, driven by the local flow
+  if(wt)for(const p of this.props){const yy=p.y-this.sy*p.z;if(yy<-300||yy>H+300){p.bv=0;p.b=0;continue;}wt.flow(p.x,yy-60*p.s,fl);
+    const tgt=Math.max(-60,Math.min(60,fl.u*.22*p.z));p.bv=(p.bv||0)+((tgt-(p.b||0))*14-(p.bv||0)*3.2)*dt;p.b=(p.b||0)+p.bv*dt;}};
 World.prototype.draw=function(){const x=this.x,W=this.W,H=this.H,sy=this.sy,t=this.t,d=this.dpr;x.setTransform(d,0,0,d,0,0);
   // 1. water colour by depth
   const g=x.createLinearGradient(0,0,0,H);for(let i=0;i<=6;i++){const yy=i/6*H;g.addColorStop(i/6,rgb(this.colorAt(sy+yy)));}
@@ -96,16 +96,15 @@ World.prototype.prop=function(x,p,yy,wc,fade){const s=p.s,t=this.t,base=p.type==
   const X=p.x,Y=yy;
   if(p.type==="rock"){const R=rnd(p.seed),n=9,rw=70*s,rh=46*s;x.beginPath();for(let i=0;i<=n;i++){const a=Math.PI+i/n*Math.PI,k=.75+R()*.35;const px=X+Math.cos(a)*rw*k,py=Y+Math.sin(a)*rh*k;i?x.lineTo(px,py):x.moveTo(px,py);}x.lineTo(X+rw,Y+20*s);x.lineTo(X-rw,Y+20*s);x.fill();}
   else if(p.type==="kelp"){x.lineCap="round";const R=rnd(p.seed),blades=2+(R()*3|0);for(let b=0;b<blades;b++){const L=(160+R()*180)*s,bx=X+(b-blades/2)*14*s;x.lineWidth=(7+R()*5)*s;x.beginPath();x.moveTo(bx,Y);
-      for(let k=1;k<=8;k++){const f=k/8,sw=Math.sin(t*.9+p.ph+b+f*2.2)*f*f*26*s;x.lineTo(bx+sw,Y-L*f);}x.stroke();}}
+      for(let k=1;k<=8;k++){const f=k/8,sw=Math.sin(t*.9+p.ph+b+f*2.2)*f*f*26*s+(p.b||0)*f*f*s*1.6;x.lineTo(bx+sw,Y-L*f);}x.stroke();}}
   else if(p.type==="coral"){x.lineCap="round";const R=rnd(p.seed);const br=(px,py,a,len,w,dep)=>{const ex=px+Math.cos(a)*len,ey=py+Math.sin(a)*len;x.lineWidth=w;x.beginPath();x.moveTo(px,py);x.lineTo(ex,ey);x.stroke();
       if(dep>0){br(ex,ey,a-.45-R()*.2+Math.sin(t*.6+p.ph)*.03,len*.72,w*.72,dep-1);br(ex,ey,a+.45+R()*.2,len*.72,w*.72,dep-1);}else{x.beginPath();x.arc(ex,ey,w*.9,0,TAU);x.fill();}};br(X,Y,-Math.PI/2,48*s,10*s,3);}
-  else{const R=rnd(p.seed);x.globalAlpha=.85;x.lineWidth=2*s;for(let i=0;i<14;i++){const a=-Math.PI+.25+i/13*(Math.PI-.5),L=(70+R()*40)*s,sw=Math.sin(t*.7+p.ph)*.04;x.beginPath();x.moveTo(X,Y);x.quadraticCurveTo(X+Math.cos(a+sw)*L*.5,Y+Math.sin(a+sw)*L*.6,X+Math.cos(a+sw)*L,Y+Math.sin(a+sw)*L);x.stroke();}x.globalAlpha=1;}
+  else{const R=rnd(p.seed);x.globalAlpha=.85;x.lineWidth=2*s;for(let i=0;i<14;i++){const a=-Math.PI+.25+i/13*(Math.PI-.5),L=(70+R()*40)*s,sw=Math.sin(t*.7+p.ph)*.04+(p.b||0)*.004;x.beginPath();x.moveTo(X,Y);x.quadraticCurveTo(X+Math.cos(a+sw)*L*.5,Y+Math.sin(a+sw)*L*.6,X+Math.cos(a+sw)*L,Y+Math.sin(a+sw)*L);x.stroke();}x.globalAlpha=1;}
 };
 World.prototype.seabed=function(x,bed){const W=this.W,t=this.t,top=bed-190;
   const sg=x.createLinearGradient(0,top,0,bed);sg.addColorStop(0,"#1C5E66");sg.addColorStop(1,"#0B3B43");x.fillStyle=sg;
   x.beginPath();x.moveTo(0,bed+10);for(let X=0;X<=W;X+=20)x.lineTo(X,top+40+Math.sin(X*.004+1)*26+Math.sin(X*.013)*8);x.lineTo(W,bed+10);x.fill();
   x.fillStyle="rgba(140,200,196,.12)";for(let i=0;i<7;i++){x.beginPath();x.ellipse(W*(.1+i*.14)+Math.sin(t*.3+i)*12,top+90+i%3*22,90,5,0,0,TAU);x.fill();} // light on the sand
 };
-World.prototype.drawRipples=function(x){for(const r of this.ripples){const k=r.t/1.6,rad=10+k*90*Math.sqrt(r.s);x.strokeStyle="rgba(255,255,255,"+(.28*(1-k)*Math.min(1,r.s))+")";x.lineWidth=1.4*(1-k)+.4;x.beginPath();x.ellipse(r.x,r.y,rad,rad*.62,0,0,TAU);x.stroke();}};
 window.World=World;World.sm=sm;World.cl=cl;
 })();

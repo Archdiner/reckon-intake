@@ -5,24 +5,27 @@ const $=(s,r)=>(r||document).querySelector(s),$$=(s,r)=>[].slice.call((r||docume
 const cl=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,sm=(a,b,v)=>{const t=cl((v-a)/(b-a),0,1);return t*t*(3-2*t);},TAU=Math.PI*2;
 const mq=window.matchMedia("(prefers-reduced-motion: reduce)");let reduce=mq.matches;mq.addEventListener&&mq.addEventListener("change",e=>{reduce=e.matches;});
 const worldC=$("#world"),fxC=$("#fx"),fx=fxC.getContext("2d"),world=new World(worldC),P=new Puffer({x:innerWidth*.7,y:innerHeight*.5,r:100});
+const water=new Water(),view=new WaterView($("#water"));world.water=water;
+if(view.ok)document.documentElement.classList.add("gl");
+const fl={u:0,v:0};
 const secs=$$("[data-sec]").map(el=>({el,id:el.dataset.sec,spot:$(".spot",el),label:el.dataset.label}));
 const S={};secs.forEach(s=>S[s.id]=s);
 let W=0,H=0,mobile=false,docH=1,dpr=1,T=0,sy=0,lastSy=0;
-const pointer={x:-999,y:-999,vx:0,vy:0,t:-9,on:false,lx:0,ly:0,lt:0};
+const pointer={x:-999,y:-999,vx:0,vy:0,t:-9,on:false,lx:0,ly:0,lt:0,down:false,seen:false};
 
 /* ---------- decisions in the story (PR #142) ---------- */
 const STORY=[
   {t:"Retry Redis 3× with backoff",m:"Retry 3×",heavy:true,slot:[-1.25,-1.9],ms:[-1.7,-2.05]},
-  {t:"Limit per IP, not per account",m:"Per IP",heavy:true,slot:[1.2,-1.9],ms:[0,-2.05]},
+  {t:"Limit per IP, not per account",m:"Per IP",heavy:true,slot:[1.2,-1.9],ms:[0,-2.75]},
   {t:"5 attempts per 15 minutes",m:"5 per 15 min",heavy:true,slot:[1.25,1.9],ms:[1.7,-2.05]},
   {t:"Reply 429 with Retry-After",m:"429 reply",heavy:true,slot:[-1.25,1.9],ms:[-1.7,2.05]},
-  {t:"Redis client in config",m:"config",heavy:false,slot:[2.35,-.25],ms:[0,2.05]},
+  {t:"Redis client in config",m:"config",heavy:false,slot:[2.35,-.25],ms:[0,2.75]},
   {t:"README note",m:"README",heavy:false,slot:[-2.35,.15],ms:[1.7,2.05]}];
 const CRIT=[
   {k:"mech",t:"how it counts",m:"how it counts",slot:[-1.3,-2.02],ms:[-1.3,-2.2],re:t=>/(window|count|counter|attempt|track|tally|bucket)/.test(t)&&/(redis|cache|store|stored|memory|kept|keeps)/.test(t)},
   {k:"key",t:"what it’s keyed on",m:"keyed on",slot:[1.3,-2.02],ms:[1.3,-2.2],re:t=>/\bips?\b|ip address|per[- ]ip|per address/.test(t)},
-  {k:"effect",t:"what a blocked login gets",m:"blocked login",slot:[1.3,2.02],ms:[1.3,2.2],re:t=>/(429|retry-after|retry after|block|reject|deny|denied|lock|refuse|too many|throttl)/.test(t)},
-  {k:"why",t:"why it matters",m:"why",slot:[-1.3,2.02],ms:[-1.3,2.2],re:t=>/(brute|credential|stuffing|guess|bot|attack|abuse|hammer|spray|so that|so a |prevent|protect)/.test(t)}];
+  {k:"effect",t:"what a blocked login gets",m:"blocked login",slot:[1.3,2.02],ms:[1.3,2.34],re:t=>/(429|retry-after|retry after|block|reject|deny|denied|lock|refuse|too many|throttl)/.test(t)},
+  {k:"why",t:"why it matters",m:"why",slot:[-1.3,2.02],ms:[-1.3,2.34],re:t=>/(brute|credential|stuffing|guess|bot|attack|abuse|hammer|spray|so that|so a |prevent|protect)/.test(t)}];
 function mkPill(parent,o){const el=document.createElement("span");el.className="pill murk";el.innerHTML="<i></i><b></b>";$("b",el).style.fontWeight="500";parent.appendChild(el);o.el=el;o.state="murk";o.hover=false;o.x=0;o.y=0;
   el.addEventListener("pointerenter",()=>{o.hover=true;focusPill=o;});el.addEventListener("pointerleave",()=>{o.hover=false;if(focusPill===o)focusPill=null;});return el;}
 let focusPill=null;
@@ -54,9 +57,9 @@ function grade(text,final){const t=" "+text.toLowerCase()+" ",shown=[],miss=[];
   const words=text.trim().split(/\s+/).filter(Boolean).length;
   const res=words<6||shown.length<=1?"vague":(shown.length>=3&&CRIT[0].ok&&CRIT[3].ok)?"pass":"partial";
   if(final){DEMO.result=res;verdict.className="verdict t3 "+(res==="pass"?"pass":"fail");
-    verdict.textContent=res==="pass"?"Understood. You covered the mechanism and the why, so the merge would unlock."
-      :res==="partial"?"Close. Still missing "+miss.map(c=>c.t).join(" and ")+"."
-      :"That restates the title. Say how it works and why it’s needed.";
+    verdict.textContent=res==="pass"?"That works. You explained how it works and why, so this would merge."
+      :res==="partial"?"Close. You still need "+miss.map(c=>c.t).join(" and ")+"."
+      :"That just restates the title. Say how it works, and why it’s needed.";
     DEMO.mood=res;
     if(res==="pass"){DEMO.passT=T;const c=centerOf(S.demo.spot);P.happy=1.8;spinT=T;setTimeout(()=>burst(P.p.x,P.p.y,P.R()*1.1),260);}
     else{box.classList.remove("shake");void box.offsetWidth;box.classList.add("shake");P.boop();}}
@@ -82,7 +85,7 @@ setReadout(1);
 
 /* ---------- reveals ---------- */
 $$(".hero .copy>*").forEach((e,i)=>e.style.setProperty("--i",i));
-const rvEls=$$(".why .copy>h2,.why .coda,.why .key,.demo .copy>*,.grow .copy>*,.how .copy>h2,.how .facts>div,.how .cta,.foot .copy>*");
+const rvEls=$$(".gh .copy>*,.gh .cmt,.why .copy>h2,.why .coda,.why .key,.demo .copy>*,.grow .copy>*,.how .copy>h2,.how .facts>div,.how .cta,.foot .copy>*");
 rvEls.forEach((e,i)=>{e.classList.add("rv");e.style.setProperty("--i",e.parentElement.classList.contains("facts")?[].indexOf.call(e.parentElement.children,e):0);});
 const rio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");rio.unobserve(e.target);}}),{threshold:.2,rootMargin:"0px 0px -8% 0px"});
 rvEls.forEach(e=>rio.observe(e));
@@ -108,12 +111,13 @@ let hoverBtn=null;
 
 /* ---------- pointer: ripples and stirred silt; tap the puffer ---------- */
 addEventListener("pointermove",e=>{const now=performance.now()/1000,dt=Math.max(.008,now-pointer.lt);pointer.vx=lerp(pointer.vx,(e.clientX-pointer.x)/dt,.35);pointer.vy=lerp(pointer.vy,(e.clientY-pointer.y)/dt,.35);
-  pointer.x=e.clientX;pointer.y=e.clientY;pointer.lt=now;pointer.t=T;pointer.on=e.pointerType!=="touch";
+  if(pointer.seen&&!reduce)water.drag(pointer.x,pointer.y,e.clientX,e.clientY,pointer.vx,pointer.vy,(pointer.down?1.8:1)*(e.pointerType==="touch"?1.3:1));
+  pointer.seen=true;pointer.x=e.clientX;pointer.y=e.clientY;pointer.lt=now;pointer.t=T;pointer.on=e.pointerType!=="touch";
   world.pointer.x=pointer.x;world.pointer.y=pointer.y;world.pointer.vx=pointer.vx;world.pointer.vy=pointer.vy;world.pointer.on=pointer.on&&!reduce;
-  const sp=Math.hypot(pointer.vx,pointer.vy);if(sp>500&&now-pointer.lr>.12&&!reduce){pointer.lr=now;world.ripple(pointer.x,pointer.y,.35);}
   document.body.classList.toggle("over-puffer",P.hit(pointer.x,pointer.y));},{passive:true});
 pointer.lr=0;
-addEventListener("pointerdown",e=>{if(reduce)return;world.ripple(e.clientX,e.clientY,1);
+addEventListener("pointerup",()=>{pointer.down=false;});addEventListener("pointercancel",()=>{pointer.down=false;});
+addEventListener("pointerdown",e=>{pointer.down=true;pointer.seen=true;pointer.x=e.clientX;pointer.y=e.clientY;if(reduce)return;world.ripple(e.clientX,e.clientY,1);blow(e.clientX,e.clientY,2+(Math.random()*3|0),8);
   if(P.hit(e.clientX,e.clientY)){P.boop();blow(P.p.x,P.p.y-P.R()*.6,8,P.R()*.5,true);boopT=T;if(job==="foot")wakeT=T;}});
 let boopT=-9,wakeT=-9,spinT=-9;
 
@@ -125,7 +129,7 @@ function size(){W=document.documentElement.clientWidth;H=innerHeight;mobile=W<=7
   // the water by depth: surface light -> shallows -> silt -> deep decisions -> clearing -> clear water -> seabed
   stops=[[0,"#E4F8FA"],[H*.9,"#CDEFF3"],[top("why")+ht("why")*.55,"#9FD9E1"],[top("why")+ht("why")-H*.15,"#5FAFBC"],[top("story")+H*.6,"#2A6F7C"],[top("story")+ht("story")*.5,"#29606A"],
     [top("story")+ht("story")-H*.3,"#175F70"],[top("demo")+ht("demo")*.5,"#104F60"],[top("grow")+H*.5,"#0F5869"],[top("how")+ht("how")*.4,"#0C4C5C"],[top("foot")+H*.3,"#093D4A"],[docH,"#062C35"]];
-  world.size(W,H,docH,stops);setPillText();}
+  world.size(W,H,docH,stops);water.size(W,H,mobile);view.size(W,H,Math.min(1.5,dpr));setPillText();}
 addEventListener("resize",()=>{size();});
 size();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(size);setTimeout(size,600);
 
@@ -161,6 +165,7 @@ function goal(id){const g={puff:0,alarm:0,glow:0,sleep:0,lean:0,look:null};const
     if(typing||document.activeElement===ta){const r=ta.getBoundingClientRect(),len=Math.min(1,(ta.value.length%60)/60);g.look={x:r.left+40+len*(r.width-80),y:r.top+30+Math.min(r.height-40,Math.floor(ta.value.length/60)*24)};g.lean=mobile?0:-.13;}
     if(focusPill&&focusPill.miss)g.alarm=1;}
   if(id==="grow"){const i=week-1,n=GW.e[i]+GW.a[i]+GW.o[i];g.puff=GW.a[i]/n*1.6;g.alarm=GW.a[i]/n*2;g.glow=GW.e[i]/n;}
+  if(id==="gh"){g.glow=.5;const c=$$(".gh .cmt").find(d=>d.matches(":hover"))||$(".gh .checks");if(c&&!near){const r=c.getBoundingClientRect();g.look={x:r.right,y:r.top+r.height/2};}}
   if(id==="how"){g.glow=.35;const h=$$(".facts div").find(d=>d.matches(":hover"));if(h){const r=h.getBoundingClientRect();g.look={x:r.left+200,y:r.top+r.height/2};}}
   if(id==="foot"){g.glow=.25;g.sleep=T-wakeT<4.5?0:1;if(g.sleep)g.look={x:P.p.x+(P.yaw.x>0?60:-60),y:P.p.y+40};}
   if(T-boopT<.6){g.puff+=.25;}
@@ -208,12 +213,22 @@ function frame(){const now=performance.now()/1000,dt=Math.min(.05,now-lastT);las
   if(job==="story"){const heavyLeft=STORY.filter(o=>o.heavy&&o.state!=="teal").length;murk=p<1?.75+.2*sm(0,1,p):heavyLeft/4*.95;clar=story.done?1:0;}
   if(job==="demo"){murk=DEMO.result==="pass"?0:.55-CRIT.filter(c=>c.ok).length*.1;clar=DEMO.result==="pass"?1:.2;}
   if(job==="grow"){const i=week-1,n=GW.e[i]+GW.a[i]+GW.o[i];murk=(GW.a[i]+GW.o[i])/n*.8;clar=GW.e[i]/n;}
-  if(job==="how"||job==="foot")clar=1;
+  if(job==="gh"||job==="how"||job==="foot")clar=1;
   world.update(dt,sy,murk,clar,reduce);world.draw();
+  if(!reduce){water.scroll(dsy);
+    // the puffer moves water too: a gentle wake behind it, and the current nudges it in return
+    if(P.speed>25&&P.scale.x>.5)water.drag(P.p.x-P.p.vx*dt,P.p.y-P.p.vy*dt,P.p.x,P.p.y,P.p.vx,P.p.vy,.45);
+    if(P.scale.x>.5&&Math.random()<dt*3){const s=P.yaw.x>0?-1:1;water.dent(P.p.x+s*P.R()*.95,P.p.y+P.R()*.1,10,-.25);}
+    water.step(dt);}
+  if(view.ok){const t0=performance.now();view.draw(worldC,water,1-.45*cl(sy/Math.max(1,docH-H),0,1));
+    if(!view.measure(performance.now()-t0)){view.ok=false;document.documentElement.classList.remove("gl");}}
   // puffer
-  const g=goal(job);
+  const g=goal(job);water.flow(P.p.x,P.p.y,fl);g.cur=reduce?null:{u:fl.u*.6,v:fl.v*.6};
+  // a strong current startles it a little
+  const fm=Math.hypot(fl.u,fl.v);if(fm>260&&T-boopT>1.2&&!reduce){boopT=T-.45;P.blink=.16;P.j2.v+=1.2;}
   if(T-spinT<1.1)P.spin=Math.sin(sm(0,1.1,T-spinT)*Math.PI)*0+sm(0,1.1,T-spinT)*TAU;else P.spin=0;
-  P.update(reduce?1/60:dt,{x:tg.x,y:tg.y,r:tg.r,look:g.look,puff:g.puff,alarm:g.alarm,glow:g.glow,sleep:g.sleep,lean:g.lean,scale:tg.scale,snap:reduce||mob.snap,stiff:mobile?60:22});
+  P.update(reduce?1/60:dt,{x:tg.x,y:tg.y,r:tg.r,look:g.look,puff:g.puff,alarm:g.alarm,glow:g.glow,sleep:g.sleep,lean:g.lean,scale:tg.scale,snap:reduce||mob.snap,stiff:mobile?60:22,cur:g.cur,calm:job!=="story"||story.done});
+  while(P.events.length){const ev=P.events.shift();if(ev.type==="bubble"&&!reduce){const m=P.mouthAt();blow(m.x,m.y,3,3,false);}}
   if(mob.snap){mob.snap=false;}
   if(reduce){P.fin=0;P.blink=0;}
   // fins push a little water: rare small bubbles from the gill when it hovers, more when it swims
@@ -222,10 +237,9 @@ function frame(){const now=performance.now()/1000,dt=Math.min(.05,now-lastT);las
   // fx layer
   fx.setTransform(dpr,0,0,dpr,0,0);fx.clearRect(0,0,W,H);
   if(job==="grow"||P.scale.x>0)drawDots(dt);
-  world.drawRipples(fx);
   for(let i=bubbles.length-1;i>=0;i--){const b=bubbles[i];b.t+=dt;if(b.t>b.life){bubbles.splice(i,1);continue;}
     if(b.fly){const k=sm(0,1,b.t/b.life);b.x=lerp(b.x,b.tx,k*.2);b.y=lerp(b.y,b.ty,k*.2)+Math.sin(b.t*9+b.ph)*.6;}
-    else{b.vy-=dt*10;b.vx*=Math.exp(-dt*2);b.x+=(b.vx+Math.sin(b.t*4+b.ph)*12)*dt;b.y+=b.vy*dt-dsy;}
+    else{water.flow(b.x,b.y,fl);b.vy-=dt*10;b.vx*=Math.exp(-dt*2);b.vx+=fl.u*dt*2.2;b.vy+=fl.v*dt*1.4;b.x+=(b.vx+Math.sin(b.t*4+b.ph)*12)*dt;b.y+=b.vy*dt-dsy;}
     Puffer.bubble(fx,b.x,b.y,b.r,Math.min(1,(b.life-b.t)*2)*Math.min(1,b.t*6)*.9);}
   P.draw(fx);
   // gauge
@@ -241,6 +255,6 @@ function drawDots(dt){const on=job==="grow",i=week-1,e=GW.e[i],a=GW.a[i],o=GW.o[
     const x=P.p.x+Math.cos(ang)*rad,y=P.p.y+Math.sin(ang)*rad*.92;fx.globalAlpha=d.a;fx.fillStyle="rgb("+(d.c[0]|0)+","+(d.c[1]|0)+","+(d.c[2]|0)+")";
     fx.beginPath();fx.arc(x,y,mobile?3.4:4.6,0,TAU);fx.fill();if(k<e){fx.globalAlpha=d.a*.25;fx.beginPath();fx.arc(x,y,9,0,TAU);fx.fill();}}fx.globalAlpha=1;}
 requestAnimationFrame(frame);
-window.__reckon={P,world,job:()=>job,story,DEMO,vague:()=>$("#tryVague").click(),good:()=>$("#tryGood").click(),
-  nogo:()=>$$("h1,h2,.lead,.cta,.hero .muted,.stat,.coda,.key,.cap.on p,.pr,.q,.box,.actions,.verdict,.fine,.weeks,.readout,.facts,.foot .copy,.pill").filter(e=>!e.closest(".cap:not(.on)")&&!(e.classList.contains("pill")&&(+getComputedStyle(e).opacity<.2||e.closest(".spot").getBoundingClientRect().bottom<0))).map(e=>[e.getBoundingClientRect(),(e.className||e.tagName)+""]).filter(q=>q[0].width>0&&q[0].bottom>0&&q[0].top<H&&q[0].height>0).map(q=>[q[0].left,q[0].top,q[0].right,q[0].bottom,q[1].slice(0,20)])};
+window.__reckon={P,world,water,view,job:()=>job,story,DEMO,vague:()=>$("#tryVague").click(),good:()=>$("#tryGood").click(),
+  nogo:()=>$$("h1,h2,.lead,.cta,.hero .muted,.stat,.coda,.key,.cmt,.checks,.gh .muted,.cap.on p,.pr,.q,.box,.actions,.verdict,.fine,.weeks,.readout,.facts,.foot .copy,.pill").filter(e=>!e.closest(".cap:not(.on)")&&!(e.classList.contains("pill")&&(+getComputedStyle(e).opacity<.2||e.closest(".spot").getBoundingClientRect().bottom<0))).map(e=>[e.getBoundingClientRect(),(e.className||e.tagName)+""]).filter(q=>q[0].width>0&&q[0].bottom>0&&q[0].top<H&&q[0].height>0).map(q=>[q[0].left,q[0].top,q[0].right,q[0].bottom,q[1].slice(0,20)])};
 })();
