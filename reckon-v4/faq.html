@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FAQ - Reckon Review</title>
+  <meta name="description" content="Short answers about Reckon Review - cost, who explains a PR, default blocking, advisory mode, and turning it off." />
+  <meta name="theme-color" content="#0b3f4d" />
+  <link rel="icon" href="/logo.png" />
+  <link rel="stylesheet" href="/styles.css?v=16" />
+</head>
+<body>
+
+  <nav id="nav">
+    <div class="wrap">
+      <a class="brand" href="/"><img src="/logo.png" alt="" /><span class="name">reckon&#8202;<b>review</b></span></a>
+      <div class="nav-right">
+        <a class="nav-gh" href="/privacy">Privacy</a>
+        <a class="btn btn-primary sm" href="https://github.com/apps/reckon-review/installations/new" target="_blank" rel="noopener"><span class="lbl-full">Install on GitHub</span><span class="lbl-short">Install</span></a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="wrap legal">
+    <a class="back" href="/">← back to home</a>
+    <h1>FAQ</h1>
+    <p class="updated">The short answers.</p>
+
+    <div class="faq" style="margin-top:8px;">
+      <details open>
+        <summary>What does it cost?</summary>
+        <div class="a">Free during the beta - we cover the grading.</div>
+      </details>
+      <details>
+        <summary>Who has to explain the PR?</summary>
+        <div class="a">Any one reviewer with write access (owner, member, or collaborator). One good explanation clears the gate.</div>
+      </details>
+      <details>
+        <summary>Does it block merges by default?</summary>
+        <div class="a">Yes. On install, Reckon creates a branch ruleset on your default branch that requires its check - so merges are gated from the very first PR, no branch-protection step to remember. It needs the <b>Administration</b> permission (granted at install) to do this. If that's not granted, it falls back to advisory: you'll see the ✗ but the merge button still works.</div>
+      </details>
+      <details>
+        <summary>Want advisory-only instead?</summary>
+        <div class="a">Delete the "Reckon comprehension (managed)" ruleset (Settings → Rules → Rulesets). Reckon keeps posting its check and comments - it just won't block the merge.</div>
+      </details>
+      <details>
+        <summary>What does it read - and store?</summary>
+        <div class="a">It reads the PR's diff, your explanation comments, and an <b>in-memory</b> snapshot of the repo's source at the PR head to map how the change fits - then discards it. Your source is never stored. Full detail in the <a class="link" href="/privacy">privacy policy</a>.</div>
+      </details>
+      <details>
+        <summary>What passes automatically?</summary>
+        <div class="a">Trivial PRs (docs, lockfiles, tiny diffs) and peripheral-only changes (styles, assets, tests, config with no logic change) pass without a prompt. Code that many files depend on - a hub - is graded more strictly.</div>
+      </details>
+      <details>
+        <summary>Will it interfere with my CI?</summary>
+        <div class="a">No. It's a separate status check alongside your CI, and it runs none of your code.</div>
+      </details>
+      <details>
+        <summary>How do I turn it off?</summary>
+        <div class="a">Uninstall the app, or delete the managed ruleset. On uninstall (or removing a repo), Reckon purges that account's data.</div>
+      </details>
+    </div>
+
+    <p style="margin-top:44px;"><a class="link" href="/">← back to home</a> &nbsp;·&nbsp; <a class="link" href="/privacy">privacy policy →</a></p>
+  </div>
+
+  <footer>
+    <div class="wrap">
+      <a class="brand" href="/"><img src="/logo.png" alt="" /><span class="name">reckon&#8202;<b>review</b></span></a>
+      <div class="flinks">
+        <a href="/faq">FAQ</a>
+        <a href="/privacy">Privacy</a>
+        <a href="/terms">Terms</a>
+        <a href="mailto:helpreckonreview@gmail.com">Contact</a>
+        <a href="https://github.com/apps/reckon-review" target="_blank" rel="noopener">GitHub</a>
+      </div>
+      <p class="fnote">Reckon Review. Understand what you merge. A GitHub App. Beta.</p>
+    </div>
+  </footer>
+</body>
+</html>

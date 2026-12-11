@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy - Reckon Review</title>
+  <meta name="description" content="How Reckon Review handles your data. Short version: your source code is never stored." />
+  <meta name="theme-color" content="#0b3f4d" />
+  <link rel="icon" href="/logo.png" />
+  <link rel="stylesheet" href="/styles.css?v=16" />
+</head>
+<body>
+  <nav id="nav">
+    <div class="wrap">
+      <a class="brand" href="/"><img src="/logo.png" alt="" /><span class="name">reckon&#8202;<b>review</b></span></a>
+      <div class="nav-right">
+        <a class="nav-gh" href="/terms">Terms</a>
+        <a class="btn btn-primary sm" href="https://github.com/apps/reckon-review/installations/new" target="_blank" rel="noopener"><span class="lbl-full">Install on GitHub</span><span class="lbl-short">Install</span></a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="wrap legal">
+    <a class="back" href="/">← back to home</a>
+    <h1>Privacy Policy</h1>
+    <p class="updated">Last updated: July 28, 2026</p>
+
+    <div class="box">
+      <div class="dither" aria-hidden="true"></div>
+      <div class="box-label">the short version</div>
+      <p>Reckon Review is a GitHub App that gates pull-request merges on human comprehension. It
+      reads your repository's source <b>only in memory</b> to understand a change, and
+      <b>never stores your source code</b>. What it does keep is the minimum needed to run the
+      check: the pull request's metadata, the explanations reviewers write, and the grades. When
+      you uninstall, that data is deleted.</p>
+    </div>
+
+    <h2>1. Who we are</h2>
+    <p>"Reckon Review" ("we", "us") is a GitHub App that blocks a pull request from merging
+    until a human explains, in their own words, what it changes. This policy describes what
+    data the App processes when you install it on a repository or organization.</p>
+
+    <h2>2. What we process - and what we store <span>(they are different)</span></h2>
+    <p>Reckon draws a hard line between data it <b>reads transiently</b> and data it
+    <b>persists</b>.</p>
+
+    <p><b>Read in memory only, never stored:</b></p>
+    <ul>
+      <li>A snapshot of your repository's <b>source code at the pull request's head commit</b>.
+      Reckon downloads it, builds a throwaway map of how the changed code connects to the rest
+      of the codebase (what references it, how load-bearing it is), generates the comprehension
+      questions, and then <b>discards it</b>. This happens in process memory and typically lasts
+      a few seconds. The source and the map are never written to our database and never persisted.</li>
+    </ul>
+
+    <p><b>Stored durably</b> (in a Postgres database, to run the check and keep an audit trail):</p>
+    <ul>
+      <li><b>Installation &amp; repository metadata</b> - the account (organization or user)
+      that installed the App, account type, the repositories it's active on, their default
+      branch, and the App's configuration for them.</li>
+      <li><b>Pull request checkpoints</b> - the PR number, the head commit SHA the check attaches
+      to, the decomposed "sub-decisions" the grader derived from the diff, the rigor level, and
+      the check's status.</li>
+      <li><b>Explanation attempts</b> - the text of the explanation a reviewer writes, the
+      reviewer's GitHub login and numeric user ID, the grade, and the grader's scoring output.
+      This is the conversation and audit trail for a gated PR.</li>
+      <li><b>A minimal user record</b> - the GitHub numeric ID and login of reviewers who
+      interact with the gate, used to attribute who passed a check.</li>
+    </ul>
+
+    <h2>3. What we never do</h2>
+    <ul>
+      <li>We never <b>store your source code</b> or persist the codebase map built from it.</li>
+      <li>We never <b>run your code</b>. Reckon reads and grades text; it executes nothing.</li>
+      <li>We never touch anything <b>outside the repositories</b> you install it on.</li>
+      <li>We never <b>sell your data</b> or use it for advertising.</li>
+      <li>We do not use your private source code or your explanations to <b>train our own models</b>.</li>
+    </ul>
+
+    <h2>4. Why we process this data</h2>
+    <p>We process the data above solely to provide the service: to generate a comprehension
+    check for a pull request, grade the explanation a reviewer writes, decide whether the merge
+    gate passes, carry a pass forward when unchanged code is re-pushed, and keep an audit trail
+    of who explained what. The legal basis is the performance of the service you requested by
+    installing the App (and our legitimate interest in operating and securing it).</p>
+
+    <h2>5. Sub-processors</h2>
+    <p>To run the service we share the minimum necessary data with:</p>
+    <ul>
+      <li><b>GitHub</b> - the App runs on GitHub's platform and reads/writes via GitHub's API
+      (webhooks in; a status check and PR comments out), using an installation token scoped to
+      your repositories. Your use of GitHub is governed by GitHub's own terms and privacy policy.</li>
+      <li><b>OpenAI</b> - the diff digest, the change's structural context, and the reviewer's
+      explanation are sent to OpenAI's API to decompose the change and grade the explanation.
+      OpenAI processes this as an API customer and does not use API data to train its models.</li>
+      <li><b>Supabase</b> - hosts the Postgres database that stores the durable data described
+      in section 2.</li>
+      <li><b>Fly.io</b> - hosts the application server that runs the App.</li>
+    </ul>
+    <p>We do not send your repository's <b>full source code</b> to any of these beyond GitHub
+    itself; only the diff, its structural context, and reviewer explanations reach the grading model.</p>
+
+    <h2>6. Retention &amp; deletion</h2>
+    <p>We keep the durable data described in section 2 for as long as the App is installed, so
+    the gate and its audit trail keep working. When you <b>uninstall</b> the App from an account,
+    or <b>remove a repository</b> from the installation, Reckon purges that account's or
+    repository's data. The in-memory source snapshot is never retained in the first place.</p>
+
+    <h2>7. Your choices</h2>
+    <ul>
+      <li><b>Advisory-only:</b> delete the "Reckon comprehension (managed)" ruleset to keep the
+      check but stop it blocking merges.</li>
+      <li><b>Uninstall:</b> remove the App entirely to stop all processing and trigger deletion
+      of your stored data.</li>
+      <li><b>Access or deletion requests:</b> email us (see section 9).</li>
+    </ul>
+
+    <h2>8. Children</h2>
+    <p>Reckon Review is a developer tool and is not directed to anyone under 16. We do not
+    knowingly collect data from children.</p>
+
+    <h2>9. Contact</h2>
+    <p>Reckon Review is in beta and open source. For privacy questions, data access, or deletion
+    requests, email <a class="link" href="mailto:helpreckonreview@gmail.com">helpreckonreview@gmail.com</a>,
+    or open an issue on the project's GitHub repository via the
+    <a class="link" href="https://github.com/apps/reckon-review" target="_blank" rel="noopener">GitHub App page</a>.</p>
+
+    <h2>10. Changes</h2>
+    <p>If this policy changes, we'll update the date at the top. Continued use of the App after a
+    change means you accept the revised policy.</p>
+
+    <p style="margin-top:44px;"><a class="link" href="/">← back to home</a> &nbsp;·&nbsp; <a class="link" href="/terms">terms of service →</a></p>
+  </div>
+
+  <footer>
+    <div class="wrap">
+      <a class="brand" href="/"><img src="/logo.png" alt="" /><span class="name">reckon&#8202;<b>review</b></span></a>
+      <div class="flinks">
+        <a href="/faq">FAQ</a>
+        <a href="/privacy">Privacy</a>
+        <a href="/terms">Terms</a>
+        <a href="mailto:helpreckonreview@gmail.com">Contact</a>
+        <a href="https://github.com/apps/reckon-review" target="_blank" rel="noopener">GitHub</a>
+      </div>
+      <p class="fnote">Reckon Review. Understand what you merge. A GitHub App. Beta.</p>
+    </div>
+  </footer>
+</body>
+</html>
