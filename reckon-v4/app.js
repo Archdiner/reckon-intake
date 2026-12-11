@@ -85,18 +85,26 @@ setReadout(1);
 
 /* ---------- reveals ---------- */
 $$(".hero .copy>*").forEach((e,i)=>e.style.setProperty("--i",i));
-const rvEls=$$(".gh .copy>*,.gh .cmt,.why .copy>h2,.why .coda,.why .key,.demo .copy>*,.grow .copy>*,.how .copy>h2,.how .chips,.how .cta,.foot .copy>*");
+const rvEls=$$(".gh .copy>*,.gh .cmt,.why .copy>h2,.why .coda,.why .key,.demo .copy>*,.grow .copy>*,.how-after>*,.foot .copy>*");
 rvEls.forEach((e,i)=>{e.classList.add("rv");e.style.setProperty("--i",0);});
 const rio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");rio.unobserve(e.target);}}),{threshold:.2,rootMargin:"0px 0px -8% 0px"});
 rvEls.forEach(e=>rio.observe(e));
 // hovering a stat stirs the silt beside it, and the puffer looks over
-let hoverStat=null;$$(".stat").forEach(s=>{s.addEventListener("pointerenter",()=>{hoverStat=s;const r=s.getBoundingClientRect();world.ripple(r.left+70,r.top+r.height/2,1.1);});s.addEventListener("pointerleave",()=>{if(hoverStat===s)hoverStat=null;});});
+let hoverStat=null;$$(".stat").forEach(s=>{s.addEventListener("pointerenter",()=>{hoverStat=s;const r=s.getBoundingClientRect();world.ripple(r.left+r.width/2,r.top+r.height/2,.8);});s.addEventListener("pointerleave",()=>{if(hoverStat===s)hoverStat=null;});});
 /* ---------- stats reveal ---------- */
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");const r=e.target.getBoundingClientRect();world.ripple(r.left+60,r.top+30,.7);}}),{threshold:.55});
 $$(".stat").forEach(s=>io.observe(s));
-// how it works: each step lights up as it reaches the middle of the screen, and the rail fills behind it
-const flow=$(".flow"),fio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");const r=$(".node",e.target).getBoundingClientRect();world.ripple(r.left+18,r.top+18,.5);fio.unobserve(e.target);}}),{rootMargin:"0px 0px -42% 0px"});
-$$(".flow li").forEach(l=>fio.observe(l));
+// how it works: scroll through the pinned stage; the pull request moves one step at a time. Click a step to jump to it.
+const how={el:$(".how"),track:$(".how-track"),lis:$$(".steps li"),k:-1,p:0};
+how.lis.forEach((li,k)=>li.addEventListener("click",()=>{const t=how.track,y=t.getBoundingClientRect().top+scrollY+(k+.5)/5*(t.offsetHeight-H);window.scrollTo({top:y,behavior:reduce?"auto":"smooth"});}));
+function howTick(){const r=how.track.getBoundingClientRect();how.p=cl(-r.top/Math.max(1,r.height-H),0,1);const k=Math.min(4,Math.floor(how.p*5));
+  how.el.style.setProperty("--p",(k/4).toFixed(3));
+  if(k===how.k)return;const up=k>how.k;how.k=k;
+  how.lis.forEach((li,i)=>{li.classList.toggle("on",i===k);li.classList.toggle("done",i<k);});
+  for(let i=1;i<5;i++)how.el.classList.toggle("on"+i,k>=i);
+  const part=$(k===0?".hw-card header":k===1?".hw-f.h":k===2?".hw-cmt":k===3?".hw-reply":".hw-merge");
+  if(r.top<H&&r.bottom>0){const b=part.getBoundingClientRect();world.ripple(b.left+b.width/2,b.top+b.height/2,.6);if(k===4&&up&&job==="how"){P.happy=1.4;setTimeout(()=>burst(P.p.x,P.p.y,P.R()*1.05),200);}}}
+function howPart(){return $(how.k<=0?".hw-card header":how.k===1?".hw-f.h":how.k===2?".hw-cmt":how.k===3?".hw-reply":".hw-merge");}
 
 /* ---------- depth gauge ---------- */
 const gTicks=$("#gTicks"),gFill=$("#gFill"),gDepth=$("#gDepth"),gauge=$("#gauge");
@@ -157,7 +165,7 @@ function goal(id){const g={puff:0,alarm:0,glow:0,sleep:0,lean:0,look:null};const
   if(hoverBtn){const r=hoverBtn.getBoundingClientRect();g.look={x:r.left+r.width/2,y:r.top+r.height/2};}
   if(focusPill)g.look={x:focusPill.el.getBoundingClientRect().left+focusPill.el.offsetWidth/2,y:focusPill.el.getBoundingClientRect().top+10};
   if(id==="why"){const st=$$(".stat.in");let best=null,bd=1e9;st.forEach(s=>{const r=s.getBoundingClientRect(),d=Math.abs(r.top+r.height/2-H*.5);if(d<bd){bd=d;best=r;}});
-    if(best&&!near)g.look={x:best.left+140,y:best.top+best.height/2};if(hoverStat){const r=hoverStat.getBoundingClientRect();g.look={x:r.left+70,y:r.top+r.height/2};}const m=world.murk;g.puff=.12*m;g.alarm=.4*m;}
+    if(best&&!near)g.look={x:best.left+best.width/2,y:best.top+best.height*.4};if(hoverStat){const r=hoverStat.getBoundingClientRect();g.look={x:r.left+r.width/2,y:r.top+r.height*.4};}const m=world.murk;g.puff=.12*m;g.alarm=.4*m;}
   if(id==="story"){const p=story.p,coral=STORY.filter(o=>o.state==="coral").length,teal=STORY.filter(o=>o.state==="teal").length;
     g.puff=coral/4*1.05;g.alarm=coral?1:0;g.glow=story.done?1:teal/4*.5;
     if(story.last&&T-story.lastT<1.6&&!focusPill)g.look={x:story.last.el.getBoundingClientRect().left+story.last.el.offsetWidth/2,y:story.last.el.getBoundingClientRect().top+10};
@@ -169,7 +177,7 @@ function goal(id){const g={puff:0,alarm:0,glow:0,sleep:0,lean:0,look:null};const
     if(focusPill&&focusPill.miss)g.alarm=1;}
   if(id==="grow"){const i=week-1,n=GW.e[i]+GW.a[i]+GW.o[i];g.puff=GW.a[i]/n*1.6;g.alarm=GW.a[i]/n*2;g.glow=GW.e[i]/n;}
   if(id==="gh"){g.glow=.5;const c=$$(".gh .cmt").find(d=>d.matches(":hover"))||$(".gh .checks");if(c&&!near){const r=c.getBoundingClientRect();g.look={x:r.right,y:r.top+r.height/2};}}
-  if(id==="how"){g.glow=.35;const lit=$$(".flow li.in"),h=$$(".flow li").find(d=>d.matches(":hover"))||lit[lit.length-1];if(h&&!near){const r=$(".mini",h).getBoundingClientRect();g.look={x:r.right,y:r.top+r.height/2};}}
+  if(id==="how"){const k=how.k;g.glow=k>=4?1:.3;if(k===2){g.puff=.45;g.alarm=.8;}if(k===3)g.puff=.15;if(!near){const r=howPart().getBoundingClientRect();g.look={x:r.right-30,y:r.top+r.height/2};}}
   if(id==="foot"){g.glow=.25;g.sleep=T-wakeT<4.5?0:1;if(g.sleep)g.look={x:P.p.x+(P.yaw.x>0?60:-60),y:P.p.y+40};}
   return g;}
 
@@ -178,10 +186,12 @@ let mob={i:-1,out:0,snap:true};
 function target(){const vc=H*.5;let ai=0;secs.forEach((s,i)=>{const r=s.el.getBoundingClientRect();if(r.top<=vc&&r.bottom>vc)ai=i;});
   if(window.scrollY+H>=docH-4)ai=secs.length-1;
   const sp=secs.map(s=>{const c=centerOf(s.spot);return {x:c.x,y:c.y,r:baseR()*(+s.spot.dataset.r||1)*(mobile?Math.min(1,c.r.height/260)*(s.id==="story"?.85:1):1)};});
-  if(!mobile){const r=secs[ai].el.getBoundingClientRect(),D=H*.4;let x=sp[ai].x,y=sp[ai].y,rr=sp[ai].r;
-    if(ai<secs.length-1&&r.bottom-vc<D){const t=(1-(r.bottom-vc)/D)*.5,s=t*t*(3-2*t);x=lerp(x,sp[ai+1].x,s);y=lerp(y,sp[ai+1].y,s);rr=lerp(rr,sp[ai+1].r,s);}
-    else if(ai>0&&vc-r.top<D){const t=(1-(vc-r.top)/D)*.5,s=t*t*(3-2*t);x=lerp(x,sp[ai-1].x,s);y=lerp(y,sp[ai-1].y,s);rr=lerp(rr,sp[ai-1].r,s);}
-    return {id:secs[ai].id,x,y,r:rr,scale:1};}
+  if(!mobile){const r=secs[ai].el.getBoundingClientRect(),D=H*.4;const a=cruise(ai,sp[ai]);let x=a.x,y=a.y,rr=sp[ai].r,o=-1,s=0;
+    if(ai<secs.length-1&&r.bottom-vc<D){const t=(1-(r.bottom-vc)/D)*.5;s=t*t*(3-2*t);o=ai+1;}
+    else if(ai>0&&vc-r.top<D){const t=(1-(vc-r.top)/D)*.5;s=t*t*(3-2*t);o=ai-1;}
+    if(o>=0){const b=cruise(o,sp[o]),dx=b.x-x,dy=b.y-y,d=Math.hypot(dx,dy)||1,arc=Math.sin(Math.PI*s)*Math.min(160,d*.35),sg=-dy/d>=0?1:-1; // text lives on the left, so the swoop always bows right
+      x=lerp(x,b.x,s)-dy/d*arc*sg;y=lerp(y,b.y,s)+dx/d*arc*sg;rr=lerp(rr,sp[o].r,s);}
+    ({x,y}=clear(x,y,rr));return {id:secs[ai].id,x,y,r:rr,scale:1};}
   // mobile: the nearest visible spot; switching = a quick dive out and back in (never swims across text)
   let bi=ai,bd=1e9;sp.forEach((c,i)=>{const d=Math.abs(c.y-H*.55);if(c.y>-60&&c.y<H+60&&d<bd){bd=d;bi=i;}});
   if(mob.i<0){mob.i=bi;}
@@ -189,10 +199,29 @@ function target(){const vc=H*.5;let ai=0;secs.forEach((s,i)=>{const r=s.el.getBo
   if(mob.out===1&&P.scale.x<.06){mob.i=bi;mob.out=0;mob.snap=true;}
   const c=sp[mob.i];return {id:secs[bi].id,x:c.x,y:c.y,r:c.r,scale:mob.out?0:1};}
 
+// never swim over text: slide sideways out of any block the body would cover
+let txt=[],sv=0;const txtSel="h1,h2,.lead,.cta,.hero .muted,.coda,.key,.stat .viz,.stat figcaption,.cmt,.checks,.gh .muted,.steps li.on,.how h2,.hw-card,.chips,.how-after .cta";
+function clear(x,y,r){if(!txt.length)txt=$$(txtSel);const hx=r*1.6,hy=r*1.5;
+  for(const e of txt){const q=e.getBoundingClientRect(),b={left:q.left,right:q.right,width:q.width,top:q.top-Math.max(0,sv)*.2,bottom:q.bottom+Math.max(0,-sv)*.2};if(b.bottom<y-hy||b.top>y+hy||b.right<x-hx||b.left>x+hx||!b.width)continue;
+    const m=[[b.right+hx-x,0],[b.left-hx-x,0],[0,b.bottom+hy-y],[0,b.top-hy-y]].filter(d=>d[1]===0||(y+d[1]>hy*.8&&y+d[1]<H-hy*.8)).sort((p,q)=>Math.abs(p[0]+p[1])-Math.abs(q[0]+q[1]))[0];x+=m[0];y+=m[1];}
+  return {x:cl(x,hx*.6,W-hx*.6),y};}
+/* ---------- desktop: where it swims inside a section. Scroll moves it along its path, and so does time. ---------- */
+function cruise(i,c){const id=secs[i].id,ph=T*.32+sy/H*1.6,lane=secs[i].spot.parentElement.getBoundingClientRect(),A=Math.min(lane.width*.2,150);
+  if(id==="hero")return {x:c.x+Math.cos(ph)*A,y:c.y+Math.sin(ph*2)*70};
+  if(id==="gh")return {x:c.x+Math.cos(ph)*A*.6,y:c.y+Math.sin(ph)*90};
+  if(id==="why"){let best=null,bd=1e9;$$(".stat").forEach((s,k)=>{const r=s.getBoundingClientRect(),d=Math.abs(r.top+r.height/2-H*.5);if(d<bd){bd=d;best={r,k};}});
+    if(!best)return c;const right=best.k%2===0,cx=right?(best.r.right+W)/2+40:best.r.left/2-40;
+    let y=cl(best.r.top+best.r.height/2,H*.32,H*.68)+Math.sin(ph*2.6)*36;const R=P.R()*1.5;
+    // crossing to the other side: go over the top of the stat, not through it
+    if(right?P.p.x<best.r.right+R:P.p.x>best.r.left-R){const pv=$$(".stat")[best.k-1];y=pv?(pv.getBoundingClientRect().bottom+best.r.top)/2:Math.max(R,Math.min(y,best.r.top-R));}
+    return {x:cx+Math.cos(ph*1.3)*50,y};}
+  if(id==="how"){const b=howPart().getBoundingClientRect();return {x:c.x+Math.sin(ph*1.2)*Math.max(0,Math.min(30,lane.width/2-P.R()*1.3)),y:cl(b.top+b.height/2,H*.25,H*.78)+Math.cos(ph*2)*22};}
+  return c;}
+
 /* ---------- frame ---------- */
-let lastT=performance.now()/1000,frames=0;
+let lastT=performance.now()/1000,frames=0;const fps={e:1/60,t:0};
 function frame(){const now=performance.now()/1000,dt=Math.min(.05,now-lastT);lastT=now;T+=dt;frames++;
-  sy=window.scrollY;const dsy=sy-lastSy;lastSy=sy;
+  sy=window.scrollY;const dsy=sy-lastSy;lastSy=sy;sv=lerp(sv,dsy/Math.max(dt,1e-3),.25);
   const tg=target();job=tg.id;
   // story progress drives the decisions
   story.p=storyP();const p=story.p,sr=S.story.spot,rS=P.r;
@@ -222,8 +251,11 @@ function frame(){const now=performance.now()/1000,dt=Math.min(.05,now-lastT);las
     if(P.speed>25&&P.scale.x>.5)water.drag(P.p.x-P.p.vx*dt,P.p.y-P.p.vy*dt,P.p.x,P.p.y,P.p.vx,P.p.vy,.45);
     if(P.scale.x>.5&&Math.random()<dt*3){const s=P.yaw.x>0?-1:1;water.dent(P.p.x+s*P.R()*.95,P.p.y+P.R()*.1,10,-.25);}
     water.step(dt);}
-  if(view.ok){const t0=performance.now();const dep=cl(sy/Math.max(1,docH-H),0,1);view.draw(worldC,water,1-.45*dep,reduce?0:T,(.3*Math.pow(1-dep,1.6)+.05+.07*world.clarity)*(1-.6*world.murk),sy/H*.35);
-    if(!view.measure(performance.now()-t0)){view.ok=false;document.documentElement.classList.remove("gl");}}
+  if(view.ok){const t0=performance.now();const dep=cl(sy/Math.max(1,docH-H),0,1);view.draw(worldC,water,1-.45*dep,reduce?0:T,(.15*Math.pow(1-dep,1.6)+.03+.04*world.clarity)*(1-.6*world.murk),sy/H*.35);
+    }
+  // if frames really drag, trade resolution for smoothness instead of losing the water
+  fps.e=lerp(fps.e,dt,.05);if(view.ok&&!reduce&&frames>120&&fps.e>.024){if(T-fps.t>2&&view.dpr>.6){fps.t=T;view.size(W,H,view.dpr*.8);}}else fps.t=T;
+  document.documentElement.classList.toggle("gl",view.ok);
   // puffer
   const g=goal(job);water.flow(P.p.x,P.p.y,fl);g.cur=reduce?null:{u:fl.u*.6,v:fl.v*.6};
   // a strong current startles it a little
@@ -244,7 +276,7 @@ function frame(){const now=performance.now()/1000,dt=Math.min(.05,now-lastT);las
     else{water.flow(b.x,b.y,fl);b.vy-=dt*10;b.vx*=Math.exp(-dt*2);b.vx+=fl.u*dt*2.2;b.vy+=fl.v*dt*1.4;b.x+=(b.vx+Math.sin(b.t*4+b.ph)*12)*dt;b.y+=b.vy*dt-dsy;}
     Puffer.bubble(fx,b.x,b.y,b.r,Math.min(1,(b.life-b.t)*2)*Math.min(1,b.t*6)*.9);}
   P.draw(fx);
-  {const r=flow.getBoundingClientRect();flow.style.setProperty("--p",cl((H*.58-r.top)/Math.max(1,r.height),0,1).toFixed(3));}
+  howTick();
   // gauge
   const depth=cl(sy/Math.max(1,docH-H),0,1);gFill.style.height=(depth*100)+"%";gDepth.textContent=Math.round(depth*38)+" m";
   secs.forEach((s,i)=>{s.tick.style.top=(s.el.offsetTop/Math.max(1,docH-H)*100).toFixed(2)+"%";s.tick.classList.toggle("on",s.id===job);});
@@ -259,5 +291,5 @@ function drawDots(dt){const on=job==="grow",i=week-1,e=GW.e[i],a=GW.a[i],o=GW.o[
     fx.beginPath();fx.arc(x,y,mobile?3.4:4.6,0,TAU);fx.fill();if(k<e){fx.globalAlpha=d.a*.25;fx.beginPath();fx.arc(x,y,9,0,TAU);fx.fill();}}fx.globalAlpha=1;}
 requestAnimationFrame(frame);
 window.__reckon={P,world,water,view,job:()=>job,story,DEMO,vague:()=>$("#tryVague").click(),good:()=>$("#tryGood").click(),
-  nogo:()=>$$("h1,h2,.lead,.cta,.hero .muted,.stat,.coda,.key,.cmt,.checks,.gh .muted,.cap.on p,.pr,.q,.box,.actions,.verdict,.fine,.weeks,.readout,.flow li,.chips,.foot .copy,.pill").filter(e=>!e.closest(".cap:not(.on)")&&!(e.classList.contains("pill")&&(+getComputedStyle(e).opacity<.2||e.closest(".spot").getBoundingClientRect().bottom<0))).map(e=>[e.getBoundingClientRect(),(e.className||e.tagName)+""]).filter(q=>q[0].width>0&&q[0].bottom>0&&q[0].top<H&&q[0].height>0).map(q=>[q[0].left,q[0].top,q[0].right,q[0].bottom,q[1].slice(0,20)])};
+  nogo:()=>$$("h1,h2,.lead,.cta,.hero .muted,.coda,.key,.stat .viz,.stat figcaption,.cmt,.checks,.gh .muted,.cap.on p,.pr,.q,.box,.actions,.verdict,.fine,.weeks,.readout,.steps li.on,.how h2,.hw-card,.how-after,.foot .copy,.pill").filter(e=>!e.closest(".cap:not(.on)")&&!(e.classList.contains("pill")&&(+getComputedStyle(e).opacity<.2||e.closest(".spot").getBoundingClientRect().bottom<0))).map(e=>[e.getBoundingClientRect(),(e.className||e.tagName)+""]).filter(q=>q[0].width>0&&q[0].bottom>0&&q[0].top<H&&q[0].height>0).map(q=>[q[0].left,q[0].top,q[0].right,q[0].bottom,q[1].slice(0,20)])};
 })();

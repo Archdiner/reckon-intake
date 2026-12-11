@@ -77,7 +77,7 @@
       <p class="t3 coda">Every change you merge without understanding is a part of your own code you can’t explain later. Here, that shows up as silt.</p>
       <p class="key t4"><span><i class="k-silt"></i>Silt is a decision nobody has explained.</span> <span><i class="k-coral"></i>Coral spines mean the puffer is worried.</span> <span><i class="k-teal"></i>Teal means someone understands it.</span></p>
     </div>
-    <div class="lane"><div class="spot" data-r=".82"></div></div>
+    <div class="lane"><div class="spot" data-r=".64"></div></div>
   </section>
 
   <section class="story ink-light" id="story" data-sec="story" data-label="Silt">
@@ -148,24 +148,39 @@
   </section>
 
   <section class="how ink-light" id="how" data-sec="how" data-label="Clear water">
-    <div class="copy">
-      <h2 class="t2">How it works</h2>
-      <ol class="flow">
-        <li><span class="node">1</span><div><h3>You open a pull request</h3>
-          <div class="mini pr-chip"><b>#142</b> add rate-limiter to auth <span class="add">+128</span><span class="del">−12</span></div></div></li>
-        <li><span class="node">2</span><div><h3>Reckon sorts the files</h3>
-          <div class="mini files"><span class="f skip">README.md<i>skips</i></span><span class="f skip">package-lock.json<i>skips</i></span><span class="f hot">auth/limiter.ts<i>matters</i></span></div></div></li>
-        <li><span class="node">3</span><div><h3>It asks about what matters</h3>
-          <div class="mini qs"><p>How does it decide to block a login?</p><p>Why per IP, not per account?</p></div></div></li>
-        <li><span class="node">4</span><div><h3>A teammate explains</h3>
-          <div class="mini reply"><span class="av">M</span><p><span class="dots"><i></i><i></i><i></i></span><span class="txt">It counts attempts per IP in Redis…</span></p></div></div></li>
-        <li><span class="node">5</span><div><h3>The check turns green</h3>
-          <div class="mini check"><span class="st"></span><b>Reckon comprehension</b><span class="lbl"><span class="wait">Waiting for an explanation</span><span class="ok">Passed</span></span></div></div></li>
-      </ol>
+    <div class="how-track">
+      <div class="how-stage">
+        <div class="how-copy">
+          <h2 class="t2">How it works</h2>
+          <ol class="steps">
+            <li><b>01</b><div><h3>You open a pull request</h3><p>Reckon reads the diff as soon as it opens.</p></div></li>
+            <li><b>02</b><div><h3>It skips the noise</h3><p>Docs, lockfiles and tiny edits pass on their own.</p></div></li>
+            <li><b>03</b><div><h3>It asks about what matters</h3><p>A few questions on the decisions that carry weight. The merge waits.</p></div></li>
+            <li><b>04</b><div><h3>A teammate explains</h3><p>Anyone with write access replies in the thread, in their own words.</p></div></li>
+            <li><b>05</b><div><h3>The check turns green</h3><p>Once the answer holds up, the merge unblocks.</p></div></li>
+          </ol>
+        </div>
+        <div class="hw" aria-hidden="true">
+          <div class="hw-card">
+            <header><span class="hw-open">Open</span><b>add rate-limiter to auth</b><span class="hw-num">#142</span></header>
+            <div class="hw-files">
+              <div class="hw-f s" data-p="1"><i>README.md</i><em><ins>+4</ins> <del>−1</del></em><span>skipped</span></div>
+              <div class="hw-f s" data-p="1"><i>package-lock.json</i><em><ins>+212</ins> <del>−88</del></em><span>skipped</span></div>
+              <div class="hw-f h" data-p="1"><i>auth/limiter.ts</i><em><ins>+128</ins> <del>−12</del></em><span>2 decisions</span></div>
+            </div>
+            <div class="hw-grow" data-p="2"><div><div class="hw-cmt"><div class="hw-who"><img src="assets/logo/reckon-puffer.svg" width="22" height="22" alt=""><b>reckon-review</b><span>bot</span></div>
+              <ol><li>How does it decide to block a login?</li><li>Why per IP, not per account?</li></ol></div></div></div>
+            <div class="hw-grow" data-p="3"><div><div class="hw-reply"><span class="av">M</span><p><span class="dots"><i></i><i></i><i></i></span><span class="txt">It counts failed logins per IP in Redis. Five in 15 minutes gets a 429. Per IP, so nobody can lock someone else out.</span></p></div></div></div>
+            <footer class="hw-merge" data-p="4"><span class="st"></span><div><b><span class="a">Checks running</span><span class="w">Waiting for an explanation</span><span class="ok">Comprehension passed</span></b><small>Reckon comprehension</small></div><span class="hw-btn">Merge</span></footer>
+          </div>
+        </div>
+        <div class="lane"><div class="spot" data-r=".48"></div></div>
+      </div>
+    </div>
+    <div class="how-after">
       <ul class="chips t4"><li>Free while in beta</li><li>Never runs your code</li><li>No admin access? It asks, but won’t block</li><li>Diff and replies go to OpenAI for grading</li></ul>
       <div class="cta"><a class="btn" href="https://github.com/apps/reckon-review/installations/new"><span>Install on GitHub</span></a><a class="link" href="/faq">Questions? Read the FAQ</a></div>
     </div>
-    <div class="lane"><div class="spot" data-r=".7"></div></div>
   </section>
 
   <footer class="foot ink-light" id="foot" data-sec="foot" data-label="Seabed">

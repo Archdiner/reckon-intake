@@ -121,7 +121,7 @@ Puffer.prototype.draw=function(ctx){
     const k=1+.05*tw*front*front-.07*tw*back*back*(1-sa*sa*.5)+j2*Math.cos(2*a+t*.7)*.5+j3*Math.cos(3*a-t*.9)*.35+(sa>0?.015:0)*(1-pf);
     pts.push([ca*R*ex*k,sa*R*ey*k]);}
   const bodyPath=()=>{ctx.beginPath();for(let i=0;i<N;i++){const a=pts[i],b=pts[(i+1)%N],mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;i?ctx.quadraticCurveTo(a[0],a[1],mx,my):ctx.moveTo(mx,my);}ctx.closePath();};
-  const finCol=mixA(C.fin,C.finG,gl,.72),finBack=mixA(C.fin,C.finG,gl,.45),rayCol="rgba(255,255,255,"+(.35+.2*gl)+")";
+  const finCol=mixA(C.fin,C.finG,gl,.85),finBack=mixA(C.fin,C.finG,gl,.6),rayCol="rgba(8,51,60,"+(.16+.06*gl)+")";
   const fold=this.fold.x;
   // tail (caudal): behind the body, toward the rear; spreads when it steers
   if(tw>.08){const tx=-side*R*ex*.9*tw,dir=(side>0?Math.PI:0)+this.tail.x*side,spread=.85+Math.abs(this.tail.v)*.08+fold*.15;
@@ -146,25 +146,18 @@ Puffer.prototype.draw=function(ctx){
     const ca=Math.cos(a+w),sa=Math.sin(a+w),bx=ca*R*ex*.9,by=sa*R*ey*.9,tx2=ca*(R*ex+L),ty2=sa*(R*ey+L),nx=-sa*r*.05,ny=ca*r*.05;
     ctx.fillStyle=spCol;ctx.beginPath();ctx.moveTo(bx+nx,by+ny);ctx.quadraticCurveTo(tx2*.97+nx*.3,ty2*.97+ny*.3,tx2,ty2);ctx.quadraticCurveTo(tx2*.97-nx*.3,ty2*.97-ny*.3,bx-nx,by-ny);ctx.closePath();ctx.fill();}};
   drawSpines();
-  // body: countershaded, lit from above
-  bodyPath();
-  const bg=ctx.createLinearGradient(0,-R,0,R);bg.addColorStop(0,mix(C.top,C.topG,gl));bg.addColorStop(.42,mix(C.mid,C.midG,gl));bg.addColorStop(.72,mix(C.bel,C.belG,gl));bg.addColorStop(1,mix("#CDEFF4","#C2F3FA",gl));
-  ctx.fillStyle=bg;ctx.fill();
+  // body: flat illustration. Two tones split by a soft wave, flat spots, an ink outline.
+  bodyPath();ctx.fillStyle=mix(C.top,C.topG,gl);ctx.fill();
   ctx.save();ctx.clip();
-  for(const s of SPOTS){const az=yaw+s[0],ca=Math.cos(az);if(ca<.05)continue;const px=R*ex*Math.sin(az)*Math.cos(s[1]),py=-R*ey*Math.sin(s[1]),ss=r*s[2]*(1+.25*pf);
-    ctx.fillStyle=mixA(C.spot,"#1A9DC0",gl,.5*Math.min(1,ca*2));ctx.beginPath();ctx.ellipse(px,py,ss*Math.sqrt(ca),ss*Math.cos(s[1])*.9+ss*.1,0,0,TAU);ctx.fill();}
-  // caustic light dancing on its back
-  ctx.globalCompositeOperation="lighter";for(let i=0;i<5;i++){const cx=Math.sin(t*.7+i*2.1)*R*.6,cy2=-R*.45+Math.cos(t*.5+i*1.3)*R*.2,cr=R*(.18+.06*Math.sin(t+i));
-    const cg=ctx.createRadialGradient(cx,cy2,0,cx,cy2,cr);cg.addColorStop(0,"rgba(255,255,255,"+(.07+.04*Math.sin(t*1.7+i))+")");cg.addColorStop(1,"rgba(255,255,255,0)");ctx.fillStyle=cg;ctx.fillRect(cx-cr,cy2-cr,cr*2,cr*2);}
-  ctx.globalCompositeOperation="source-over";
-  let hg=ctx.createRadialGradient(R*.15*sy-R*.25,-R*.55,0,R*.15*sy-R*.25,-R*.55,R*.9);hg.addColorStop(0,"rgba(255,255,255,.55)");hg.addColorStop(1,"rgba(255,255,255,0)");ctx.fillStyle=hg;ctx.fillRect(-R*1.3,-R*1.3,R*2.6,R*2.6);
-  hg=ctx.createRadialGradient(0,R*1.1,R*.2,0,R*1.1,R*.9);hg.addColorStop(0,"rgba(255,255,255,.35)");hg.addColorStop(1,"rgba(255,255,255,0)");ctx.fillStyle=hg;ctx.fillRect(-R*1.3,-R*1.3,R*2.6,R*2.6);
-  // a soft shadow under the far edge gives it volume
-  hg=ctx.createRadialGradient(-sy*R*.5,R*.2,R*.5,-sy*R*.5,R*.2,R*1.25);hg.addColorStop(0,"rgba(8,51,60,0)");hg.addColorStop(1,"rgba(8,51,60,.16)");ctx.fillStyle=hg;ctx.fillRect(-R*1.3,-R*1.3,R*2.6,R*2.6);
+  ctx.fillStyle=mix(C.bel,C.belG,gl);ctx.beginPath();ctx.ellipse(sy*R*.12,R*ey*1.02,R*ex*1.05,R*ey*.7,0,0,TAU);ctx.fill();
+  for(const s of SPOTS){const az=yaw+s[0],ca=Math.cos(az);if(ca<.05||s[1]<.15)continue;const px=R*ex*Math.sin(az)*Math.cos(s[1]),py=-R*ey*Math.sin(s[1]),ss=r*s[2]*(1+.25*pf);
+    ctx.fillStyle=mixA(C.spot,"#1A9DC0",gl,.38*Math.min(1,ca*2));ctx.beginPath();ctx.ellipse(px,py,ss*Math.sqrt(ca),ss*Math.cos(s[1])*.9+ss*.1,0,0,TAU);ctx.fill();}
+  ctx.fillStyle="rgba(255,255,255,.28)";ctx.beginPath();ctx.ellipse(-R*.38+sy*R*.12,-R*.52,R*.22,R*.1,-.5,0,TAU);ctx.fill();
   ctx.restore();
+  bodyPath();ctx.strokeStyle="rgba(8,51,60,.32)";ctx.lineWidth=Math.max(1.2,r*.024);ctx.lineJoin="round";ctx.stroke();
   // face: only eyes. They track what it looks at, blink, widen when worried, curve when happy, close in sleep.
   const lx=cl((this.lookS.x-this.p.x)/(r*6)+this.gazeS.x*.5,-1,1),ly=cl((this.lookS.y-this.p.y)/(r*6)+this.gazeS.y*.5,-1,1);
-  const eyes=[yaw-.44,yaw+.44],el=.2-.04*pf,es=r*(.15+.02*al)*(1-.1*pf)*this.eyeW.x;
+  const eyes=[yaw-.36,yaw+.36],el=.16-.04*pf,es=r*(.165+.02*al)*(1-.1*pf)*this.eyeW.x;
   const blinkAmt=this.blink>0?Math.abs(Math.cos((1-this.blink/.16)*Math.PI)):1,happy=this.happy>0;
   for(const az of eyes){const ca=Math.cos(az);if(ca<.04)continue;const fx=Math.sqrt(ca);
     const exx=R*ex*Math.sin(az)*Math.cos(el)*.9+lx*r*.05*fx,eyy=-R*ey*Math.sin(el)+ly*r*.04;
@@ -172,7 +165,7 @@ Puffer.prototype.draw=function(ctx){
       if(happy)ctx.arc(exx,eyy+es*.35,es*.7*fx+es*.1,Math.PI*1.15,Math.PI*1.85);else ctx.arc(exx,eyy-es*.2,es*.65*fx+es*.1,Math.PI*.15,Math.PI*.85);ctx.stroke();continue;}
     ctx.fillStyle=C.ink;ctx.beginPath();ctx.ellipse(exx,eyy,es*fx,es*Math.max(.08,blinkAmt),0,0,TAU);ctx.fill();
     if(blinkAmt>.5){ctx.fillStyle="rgba(255,255,255,.95)";ctx.beginPath();ctx.arc(exx-es*.32*fx+lx*es*.1,eyy-es*.36,es*.3,0,TAU);ctx.fill();
-      ctx.fillStyle="rgba(255,255,255,.55)";ctx.beginPath();ctx.arc(exx+es*.3*fx,eyy+es*.32,es*.11,0,TAU);ctx.fill();}}
+      }}
   pect(fins[0],true);pect(fins[1],true);
   ctx.restore();
 };
