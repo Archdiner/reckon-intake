@@ -2,24 +2,25 @@ const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-// The product window steps through the four stages on its own; clicking a tab jumps there.
-const win = $("#window"), tabs = $$("[role=tab]", win);
-let timer, sortTimer;
-function show(i, auto = !reduce) {
-  win.dataset.t = i;
-  tabs.forEach((b, k) => b.setAttribute("aria-selected", k === i));
-  clearTimeout(sortTimer);
-  win.classList.toggle("sorted", i > 0 || reduce);
-  if (i === 0 && !reduce) sortTimer = setTimeout(() => win.classList.add("sorted"), 1200);
-  win.classList.remove("play");
-  clearTimeout(timer);
-  if (!auto) return;
-  void win.offsetWidth;
-  win.classList.add("play");
-  timer = setTimeout(() => show((i + 1) % tabs.length), 4500);
+// The hero pull request plays through its four stages while it’s on screen. Click a caption to jump.
+const pr = $("#pr"), caps = $$("#caps li");
+let step = 0, timer = null;
+function show(i) {
+  step = i;
+  pr.dataset.t = i;
+  caps.forEach((c, k) => {
+    c.classList.remove("on");
+    if (k === i) { void c.offsetWidth; c.classList.add("on"); }
+  });
 }
-tabs.forEach((b, i) => b.addEventListener("click", () => show(i)));
-show(0);
+function play() { stop(); timer = setInterval(() => show((step + 1) % caps.length), 5000); }
+function stop() { clearInterval(timer); timer = null; }
+caps.forEach((c, i) => $("button", c).addEventListener("click", () => { show(i); if (timer) play(); }));
+if (reduce) { $("#caps").classList.add("still"); show(3); }
+else {
+  show(0);
+  new IntersectionObserver(([e]) => (e.isIntersecting ? (show(step), play()) : stop()), { threshold: 0.3 }).observe(pr);
+}
 
 // The demo: look for the key ideas a good answer covers.
 const IDEAS = [

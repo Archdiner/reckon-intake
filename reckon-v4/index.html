@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Reckon Review: know what you’re merging</title>
-<meta name="description" content="Reckon reads each pull request, picks out the decisions that matter, and asks someone on your team to explain them before it merges. Free while in beta.">
-<meta name="theme-color" content="#0A0F11">
+<title>Reckon: know what you’re merging</title>
+<meta name="description" content="Reckon asks your team to explain the decisions in each pull request before it merges. Every answer builds a map of who understands your codebase. Free in beta.">
+<meta name="theme-color" content="#0B0D0E">
 <link rel="icon" href="assets/logo/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="assets/logo/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="assets/logo/apple-touch-icon.png">
@@ -14,188 +14,186 @@
 </head>
 <body>
 
-<a class="bar" href="https://github.com/apps/reckon-review/installations/new">Reckon is free while in beta. Install it on any GitHub repo <span>→</span></a>
+<a class="news" href="#map"><span class="tag">New</span>The knowledge map is in early access<span class="arr">→</span></a>
 
 <header class="nav">
   <div class="wrap">
-    <a class="brand" href="#top"><img src="assets/logo/reckon-puffer.svg" width="26" height="26" alt="">Reckon</a>
-    <nav class="links"><a href="#how">How it works</a><a href="#why">Why</a><a href="#try">Demo</a><a href="#faq">FAQ</a></nav>
-    <div class="actions">
-      <a class="btn ghost" href="https://github.com/apps/reckon-review">GitHub</a>
-      <a class="btn" href="https://github.com/apps/reckon-review/installations/new">Install free <span>→</span></a>
-    </div>
+    <a class="brand" href="#top"><img src="assets/logo/reckon-puffer.svg" width="24" height="24" alt="">Reckon</a>
+    <nav class="links"><a href="#check">The check</a><a href="#map">The map</a><a href="#try">Demo</a><a href="#faq">FAQ</a></nav>
+    <a class="btn sm" href="https://github.com/apps/reckon-review/installations/new">Install on GitHub</a>
   </div>
 </header>
 
 <main id="top">
   <section class="hero">
     <div class="wrap">
-      <p class="eyebrow">Comprehension checks for pull requests</p>
       <h1>Know what you’re merging.</h1>
-      <p class="sub">AI writes more of your code every week. Reckon reads each pull request, picks out the few decisions that matter, and asks someone on your team to explain them before it merges.</p>
+      <p class="sub">Reckon asks your team to explain the decisions in each pull request before it merges. Every answer builds a map of who understands your codebase.</p>
       <div class="cta">
-        <a class="btn lg" href="https://github.com/apps/reckon-review/installations/new">Install on GitHub <span>→</span></a>
-        <a class="btn lg ghost" href="#try">Try the demo</a>
+        <a class="btn" href="https://github.com/apps/reckon-review/installations/new">Install on GitHub</a>
+        <a class="btn quiet" href="#map">See the map <span class="arr">→</span></a>
       </div>
-      <p class="fine">Free while in beta. Works on any pull request, whoever wrote it.</p>
+      <p class="meta">Free in beta <i></i> GitHub app <i></i> Any language</p>
     </div>
 
     <div class="wrap">
-      <div class="window" id="window" data-t="0">
-        <div class="tabs" role="tablist">
-          <button role="tab" aria-selected="true"><span>01</span>Reads the diff</button>
-          <button role="tab"><span>02</span>Asks what matters</button>
-          <button role="tab"><span>03</span>A teammate explains</button>
-          <button role="tab"><span>04</span>It merges</button>
-        </div>
-        <div class="pr">
-          <div class="pr-main">
-            <div class="pr-head"><span class="state">Open</span><h3>add rate-limiter to auth <em>#142</em></h3></div>
-            <div class="block files">
-              <p class="label">Files changed <span>3</span></p>
-              <div class="f skip"><code>README.md</code><i>+4 −1</i><b>skipped</b></div>
-              <div class="f skip"><code>package-lock.json</code><i>+212 −88</i><b>skipped</b></div>
-              <div class="f hot"><code>auth/limiter.ts</code><i>+128 −12</i><b>2 decisions</b></div>
-            </div>
-            <div class="block cmt s2">
-              <p class="who"><img src="assets/logo/reckon-puffer.svg" width="20" height="20" alt=""><b>reckon-review</b><span>bot</span></p>
-              <p>Before this merges, explain these in your own words:</p>
-              <ol><li>How does the limiter decide to block a login?</li><li>Why limit per IP instead of per account?</li></ol>
-            </div>
-            <div class="block cmt reply s3">
-              <p class="who"><span class="av">M</span><b>maya</b></p>
-              <p>It counts failed logins per IP in Redis. Five in 15 minutes gets a 429 with Retry-After. Per IP, so an attacker can’t lock a real user out of their own account.</p>
-            </div>
+      <div class="stage">
+        <div class="pr" id="pr" data-t="0">
+          <div class="pr-top">
+            <h2>Add rate limiter to login <span>#142</span></h2>
+            <p><span class="state">Open</span><b>maya</b> wants to merge 3 commits into <code>main</code> from <code>maya/rate-limit</code></p>
+            <nav><span class="on">Conversation <em>4</em></span><span>Commits <em>3</em></span><span>Checks <em>2</em></span><span>Files changed <em>3</em></span></nav>
           </div>
-          <aside class="pr-side">
-            <p class="label">Checks</p>
-            <div class="check"><span class="st"></span><div><b><em class="a">Reading the diff…</em><em class="w">Waiting for an explanation</em><em class="ok">Comprehension passed</em></b><small>Reckon comprehension</small></div></div>
-            <div class="check done"><span class="st"></span><div><b>Build</b><small>CI</small></div></div>
-            <div class="grade s3"><p class="label">Answer covers</p><span>how it counts</span><span>what it’s keyed on</span><span>what a blocked login gets</span><span>why per IP</span></div>
+          <ol class="tl">
+            <li class="ev"><span class="av m">M</span><div><p class="h"><b>maya</b> opened this pull request <time>4m ago</time></p><p>Limits failed logins so a single client can’t hammer the auth endpoint.</p></div></li>
+            <li class="ev s1"><span class="av bot"><img src="assets/logo/reckon-puffer.svg" alt=""></span><div><p class="h"><b>reckon-review</b> <span class="badge">bot</span> commented <time>4m ago</time></p>
+              <p class="files"><span class="skip">README.md</span><span class="skip">package-lock.json</span><span class="hot">auth/limiter.ts</span></p>
+              <p>Two decisions in <code>auth/limiter.ts</code> need an explanation before this merges:</p>
+              <ol><li>How does the limiter decide to block a login?</li><li>Why limit per IP instead of per account?</li></ol></div></li>
+            <li class="ev s2"><span class="av m">M</span><div><p class="h"><b>maya</b> replied <time>1m ago</time></p><p>It counts failed logins per IP in a Redis window. Five in 15 minutes gets a 429 with Retry-After. Per IP, so an attacker can’t lock a real user out of their own account.</p></div></li>
+            <li class="ev s3"><span class="av bot"><img src="assets/logo/reckon-puffer.svg" alt=""></span><div><p class="h"><b>reckon-review</b> <span class="badge">bot</span> <time>just now</time></p><p class="pass">That covers how it counts, what it’s keyed on and why. Check passed.</p></div></li>
+          </ol>
+          <div class="mergebox">
+            <div class="row"><span class="st"></span><p><b><em class="a">Reckon is reading the diff</em><em class="w">Waiting for an explanation</em><em class="ok">Reckon comprehension passed</em></b><small>Required</small></p></div>
+            <div class="row"><span class="st ok"></span><p><b>CI / build</b><small>Successful in 1m 12s</small></p></div>
             <span class="merge">Merge pull request</span>
-          </aside>
+          </div>
         </div>
-        <div class="progress"><i></i></div>
       </div>
+      <ol class="caps" id="caps">
+        <li><button type="button"><b>01</b> Opened</button><p>Reckon reads the diff as soon as the pull request opens.</p><i></i></li>
+        <li><button type="button"><b>02</b> Asked</button><p>It skips the noise and asks about the decisions that matter.</p><i></i></li>
+        <li><button type="button"><b>03</b> Explained</button><p>Anyone with write access answers, right in the thread.</p><i></i></li>
+        <li><button type="button"><b>04</b> Merged</button><p>When the answer holds up, the required check passes.</p><i></i></li>
+      </ol>
     </div>
   </section>
 
-  <section class="proof" id="why">
+  <section class="statement">
     <div class="wrap">
-      <p class="eyebrow center">Why it matters</p>
-      <div class="cells">
-        <a class="cell" href="https://www.anthropic.com/research/AI-assistance-coding-skills"><b>17%</b><p>lower quiz scores for developers who learned a new library with AI help.</p><span>Anthropic ↗</span></a>
-        <a class="cell" href="https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/"><b>19%</b><p>slower for experienced developers using AI tools, though they felt 20% faster.</p><span>METR, 2025 ↗</span></a>
-        <a class="cell" href="https://www.microsoft.com/en-us/research/publication/the-impact-of-generative-ai-on-critical-thinking-self-reported-reductions-in-cognitive-effort-and-confidence-effects-from-a-survey-of-knowledge-workers/"><b>319</b><p>knowledge workers surveyed. The more they trusted the AI, the less they questioned its work.</p><span>Microsoft &amp; CMU ↗</span></a>
-      </div>
+      <p class="big">AI writes more of your code every week. <span>Review still passes, but fewer people can say how the code works. That gap shows up later, in an incident or a rewrite, when nobody remembers why it was built that way.</span></p>
+      <ol class="notes">
+        <li><b>17%</b><span>lower quiz scores for developers who learned a new library with AI help.</span><a href="https://www.anthropic.com/research/AI-assistance-coding-skills">Anthropic</a></li>
+        <li><b>19%</b><span>slower for experienced developers using AI tools, though they felt 20% faster.</span><a href="https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/">METR, 2025</a></li>
+        <li><b>319</b><span>knowledge workers: the more they trusted AI, the less they questioned its work.</span><a href="https://www.microsoft.com/en-us/research/publication/the-impact-of-generative-ai-on-critical-thinking-self-reported-reductions-in-cognitive-effort-and-confidence-effects-from-a-survey-of-knowledge-workers/">Microsoft &amp; CMU</a></li>
+      </ol>
     </div>
   </section>
 
-  <section id="how">
+  <section class="check" id="check">
     <div class="wrap">
-      <p class="eyebrow">How it works</p>
-      <h2>A short quiz on the parts that matter.</h2>
-      <p class="lede">No new tool to learn. It runs as a check on the pull request, and the conversation happens in the thread.</p>
-      <div class="steps">
-        <article>
-          <div class="art art-files"><span class="dim">README.md</span><span class="dim">package-lock.json</span><span class="hot">auth/limiter.ts</span></div>
-          <p class="step">Step 01</p><h3>It skips the noise</h3><p>Docs, lockfiles and tiny edits pass on their own. Only the decisions that carry weight get flagged.</p>
-        </article>
-        <article>
-          <div class="art art-q"><span>How does it decide to block a login?</span><span>Why per IP, not per account?</span></div>
-          <p class="step">Step 02</p><h3>It asks a few questions</h3><p>Reckon comments on the pull request with questions about those decisions. The merge waits.</p>
-        </article>
-        <article>
-          <div class="art art-ok"><span class="st"></span>Comprehension passed<span class="m">Merge</span></div>
-          <p class="step">Step 03</p><h3>A teammate explains it</h3><p>Anyone with write access answers in the thread. When the answer holds up, the check turns green.</p>
-        </article>
+      <div class="head">
+        <p class="num">1.0 The check</p>
+        <h2>A short check on every pull request. <span>It runs where review already happens, so there’s nothing new to open.</span></h2>
       </div>
+      <dl class="rules">
+        <div><dt>Skips the noise</dt><dd>Docs, lockfiles, config and tiny edits pass on their own.</dd></div>
+        <div><dt>Asks about decisions</dt><dd>Questions target why the code works the way it does, not its syntax.</dd></div>
+        <div><dt>Harder where it counts</dt><dd>Files the rest of the codebase depends on get stricter questions.</dd></div>
+        <div><dt>Your team answers</dt><dd>Anyone with write access can explain a change, not only its author.</dd></div>
+        <div><dt>Keeps up with pushes</dt><dd>An answer carries forward when new commits don’t change the decision.</dd></div>
+        <div><dt>Blocks only if you want</dt><dd>Make it a required check in a branch ruleset, or leave it advisory.</dd></div>
+      </dl>
     </div>
   </section>
 
-  <section class="split">
+  <section class="map" id="map">
     <div class="wrap">
-      <div>
-        <p class="eyebrow">What’s different</p>
-        <h2>Reviewers find bugs. Reckon checks understanding.</h2>
-        <p class="lede">AI reviewers read the code for you. Reckon makes sure a person on your team can explain it, so the knowledge stays on the team.</p>
+      <div class="head">
+        <p class="num">2.0 The map <span class="ea">Early access</span></p>
+        <h2>See who understands what. <span>Every answer lands on a map of your codebase.</span></h2>
+        <p class="lede">Each explanation is recorded against the subsystem it covers. Over time you can see which parts your team can explain, which went stale after a rewrite, and where only one person knows how it works.</p>
       </div>
-      <div class="compare">
-        <div class="col"><p class="label">AI code reviewer</p><ul><li>Reads the diff for you</li><li>Leaves comments on lines</li><li>Passes if nothing looks wrong</li></ul></div>
-        <div class="col us"><p class="label"><img src="assets/logo/reckon-puffer.svg" width="16" height="16" alt="">Reckon</p><ul><li>Asks a person to explain it</li><li>Questions the decisions, not the syntax</li><li>Passes when someone understands it</li></ul></div>
+
+      <div class="kmap">
+        <div class="kbar">
+          <p><b>acme/api</b> <span>Knowledge map</span></p>
+          <p class="legend"><span><i class="c3"></i>Current</span><span><i class="c1"></i>Fading</span><span><i class="c0"></i>None</span></p>
+        </div>
+        <div class="grid" role="table" aria-label="Who understands each subsystem">
+          <div class="gh" role="row"><span role="columnheader">Subsystem</span><span class="ppl" role="columnheader"><b class="m">M</b><b class="p">P</b><b class="j">J</b><b class="a">A</b><b class="k">K</b></span><span role="columnheader">Status</span></div>
+          <div class="gr" role="row"><span>Auth &amp; sessions<small>2.1k lines</small></span><span class="ppl"><i class="c3" data-r="Maya · explained in #142 · 3 days ago"></i><i class="c0"></i><i class="c2" data-r="Jon · explained in #97 · 5 weeks ago · 3 changes since"></i><i class="c0"></i><i class="c0"></i></span><span class="ok">2 people</span></div>
+          <div class="gr" role="row"><span>Rate limiting<small>380 lines</small></span><span class="ppl"><i class="c3" data-r="Maya · explained in #142 · 3 days ago"></i><i class="c0"></i><i class="c0"></i><i class="c0"></i><i class="c0"></i></span><span class="bad">Only Maya</span></div>
+          <div class="gr" role="row"><span>Billing<small>4.6k lines</small></span><span class="ppl"><i class="c0"></i><i class="c1" data-r="Priya · explained in #61 · 4 months ago · 14 changes since"></i><i class="c0"></i><i class="c0"></i><i class="c0"></i></span><span class="warn">Stale · 14 changes since</span></div>
+          <div class="gr" role="row"><span>Persistence<small>3.3k lines</small></span><span class="ppl"><i class="c0"></i><i class="c3" data-r="Priya · explained in #171 · 1 week ago"></i><i class="c0"></i><i class="c3" data-r="Ana · explained in #166 · 2 weeks ago"></i><i class="c2" data-r="Kai · explained in #120 · 6 weeks ago · 2 changes since"></i></span><span class="ok">3 people</span></div>
+          <div class="gr" role="row"><span>Webhooks<small>900 lines</small></span><span class="ppl"><i class="c0"></i><i class="c0"></i><i class="c0"></i><i class="c0"></i><i class="c0"></i></span><span class="bad">Nobody yet</span></div>
+          <div class="gr" role="row"><span>Search index<small>1.4k lines</small></span><span class="ppl"><i class="c0"></i><i class="c0"></i><i class="c3" data-r="Jon · explained in #158 · 2 weeks ago"></i><i class="c2" data-r="Ana · explained in #133 · 1 month ago · 1 change since"></i><i class="c0"></i></span><span class="ok">2 people</span></div>
+        </div>
+        <div class="finds">
+          <div class="fd crit"><p><b>Billing has gone stale.</b> 14 changes landed since anyone explained it.</p><p class="fix">Ask someone other than the author to answer the next billing pull request. <a>#188</a> <a>#191</a></p></div>
+          <div class="fd"><p><b>Only Maya understands rate limiting.</b> One person leaving takes it with them.</p><p class="fix">Route the next limiter change to Jon or Kai. <a>#142</a></p></div>
+        </div>
       </div>
-      <ul class="feats">
-        <li><b>A required check</b>Add it to a branch ruleset and the merge waits for an explanation.</li>
-        <li><b>Your team answers</b>Anyone with write access can explain the change, not only its author.</li>
-        <li><b>Stricter where it counts</b>Files the rest of the codebase depends on get harder questions.</li>
-        <li><b>Keeps up with pushes</b>Answers carry forward when new commits don’t change the decision.</li>
-      </ul>
+      <p class="hint">Hover a cell to see the pull request behind it. Example data.</p>
+
+      <div class="uses">
+        <div><h3>Find your bus factor early</h3><p>Spot the parts only one person can explain while that person is still on the team.</p></div>
+        <div><h3>Watch understanding fade</h3><p>Knowledge decays as code changes under it, so a rewritten area shows up stale, not just old.</p></div>
+        <div><h3>Onboard by asking the right person</h3><p>New hires see who can explain each area, with the pull requests where they did.</p></div>
+        <div><h3>Know who to call in an incident</h3><p>When billing breaks at 2am, see who explained it most recently.</p></div>
+      </div>
     </div>
   </section>
 
   <section class="try" id="try">
     <div class="wrap">
-      <p class="eyebrow">Demo</p>
-      <h2>Try answering one.</h2>
-      <p class="lede">Here’s a question Reckon might ask on that pull request. Answer it the way you’d explain it to a teammate.</p>
-      <div class="panel">
-        <p class="q"><em>#142</em> How does the limiter decide to block a login, and why per IP?</p>
-        <textarea id="answer" rows="4" placeholder="In your own words…"></textarea>
-        <div class="row">
-          <button class="btn" id="check" type="button">Check my answer</button>
-          <button class="btn ghost" type="button" data-sample="Adds rate limiting to make login more secure.">Try a vague one</button>
-          <button class="btn ghost" type="button" data-sample="It counts login attempts per IP in a Redis sliding window. After 5 in 15 minutes it replies 429 with Retry-After, so a bot with stolen credentials can’t brute-force logins.">Try a good one</button>
-        </div>
-        <ul class="ideas" id="ideas"></ul>
-        <p class="verdict" id="verdict" role="status"></p>
+      <div class="head">
+        <p class="num">Demo</p>
+        <h2>Try answering one. <span>It’s the question from #142.</span></h2>
+        <p class="lede">Answer it the way you’d explain it to a teammate. The key ideas light up as you cover them.</p>
+        <p class="fine">This demo looks for key ideas in your browser. The real check uses a language model. It’s good, but it can be wrong.</p>
       </div>
-      <p class="fine">This demo looks for key ideas, right in your browser. The real check uses a language model. It’s good, but it can be wrong.</p>
-    </div>
-  </section>
-
-  <section class="trust">
-    <div class="wrap">
-      <p class="eyebrow">Your code</p>
-      <h2>Reads the diff. Nothing more.</h2>
-      <div class="cells">
-        <div class="cell"><h3>Never runs your code</h3><p>Reckon reads the pull request diff. It doesn’t build, run or execute anything.</p></div>
-        <div class="cell"><h3>No copy of your repo</h3><p>Context is read for the review and held in memory only. Questions and answers are stored.</p></div>
-        <div class="cell"><h3>Graded by OpenAI</h3><p>The diff and the replies go to OpenAI to write and grade the questions.</p></div>
+      <div class="panel">
+        <p class="q"><span class="av bot"><img src="assets/logo/reckon-puffer.svg" alt=""></span>How does the limiter decide to block a login, and why per IP?</p>
+        <textarea id="answer" rows="5" placeholder="In your own words…"></textarea>
+        <ul class="ideas" id="ideas"></ul>
+        <div class="row">
+          <button class="btn" id="check" type="button">Check answer</button>
+          <button class="btn quiet" type="button" data-sample="Adds rate limiting to make login more secure.">Vague example</button>
+          <button class="btn quiet" type="button" data-sample="It counts login attempts per IP in a Redis sliding window. After 5 in 15 minutes it replies 429 with Retry-After, so a bot with stolen credentials can’t brute-force logins.">Good example</button>
+        </div>
+        <p class="verdict" id="verdict" role="status"></p>
       </div>
     </div>
   </section>
 
   <section class="faq" id="faq">
     <div class="wrap">
-      <div><p class="eyebrow">FAQ</p><h2>Questions</h2></div>
+      <div class="data">
+        <p class="num">Your code</p>
+        <ul>
+          <li><b>Never runs your code.</b> It reads the pull request diff and nothing executes.</li>
+          <li><b>No copy of your repo.</b> Context is held in memory for the review. Questions and answers are stored.</li>
+          <li><b>Graded by OpenAI.</b> The diff and replies go to OpenAI to write and grade the questions.</li>
+        </ul>
+      </div>
       <div class="qa">
-        <details><summary>How much does it cost?</summary><p>It’s free while in beta.</p></details>
-        <details><summary>Does it block merges?</summary><p>Only if you add the Reckon check to a branch ruleset as required. Without admin access to set that up, it still asks, but it won’t block.</p></details>
-        <details><summary>Who can answer the questions?</summary><p>Anyone with write access to the repo. It doesn’t have to be the person who opened the pull request.</p></details>
-        <details><summary>What does it skip?</summary><p>Docs, lockfiles, config and very small edits. Those pass on their own so the questions stay on decisions that matter.</p></details>
-        <details><summary>What languages does it support?</summary><p>Any. It reads the diff as text, so it works the same in any language.</p></details>
+        <p class="num">Questions</p>
+        <details><summary>How much does it cost?</summary><p>Free while in beta.</p></details>
+        <details><summary>Does it block merges?</summary><p>Only if you make the Reckon check required in a branch ruleset. Without admin access to set that up, it still asks, but it won’t block.</p></details>
+        <details><summary>Who can answer the questions?</summary><p>Anyone with write access to the repo, not only the person who opened the pull request.</p></details>
+        <details><summary>How do I get the knowledge map?</summary><p>It’s in early access. Email <a href="mailto:helpreckonreview@gmail.com">helpreckonreview@gmail.com</a> and we’ll turn it on for your repos.</p></details>
+        <details><summary>What languages does it support?</summary><p>All of them. It reads the diff as text.</p></details>
         <details><summary>Can the grader be wrong?</summary><p>Yes. It uses a language model, which is good but not perfect. A teammate can always reply again.</p></details>
       </div>
     </div>
   </section>
 
-  <section class="final">
+  <section class="end">
     <div class="wrap">
-      <h2>Know what you’re merging.</h2>
-      <div class="cta"><a class="btn lg" href="https://github.com/apps/reckon-review/installations/new">Install on GitHub <span>→</span></a><a class="btn lg ghost" href="/faq">Read the FAQ</a></div>
+      <div class="endcard">
+        <h2>Start with one repo. <span>Reckon begins on the next pull request you open.</span></h2>
+        <div class="cta"><a class="btn" href="https://github.com/apps/reckon-review/installations/new">Install on GitHub</a><a class="btn quiet" href="/faq">Read the FAQ <span class="arr">→</span></a></div>
+      </div>
     </div>
   </section>
 </main>
 
 <footer class="foot">
   <div class="wrap">
-    <div class="cols">
-      <a class="brand" href="#top"><img src="assets/logo/reckon-puffer.svg" width="26" height="26" alt="">Reckon</a>
-      <div><p class="label">Product</p><a href="#how">How it works</a><a href="#try">Demo</a><a href="https://github.com/apps/reckon-review/installations/new">Install</a></div>
-      <div><p class="label">Help</p><a href="/faq">FAQ</a><a href="mailto:helpreckonreview@gmail.com">Contact</a><a href="https://github.com/apps/reckon-review">GitHub app</a></div>
-      <div><p class="label">Legal</p><a href="/privacy">Privacy</a><a href="/terms">Terms</a></div>
-    </div>
-    <p class="word" aria-hidden="true">reckon</p>
+    <a class="brand" href="#top"><img src="assets/logo/reckon-puffer.svg" width="20" height="20" alt="">Reckon</a>
+    <nav><a href="/faq">FAQ</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:helpreckonreview@gmail.com">Contact</a><a href="https://github.com/apps/reckon-review">GitHub app</a></nav>
+    <p>© 2026 Reckon</p>
   </div>
 </footer>
 
