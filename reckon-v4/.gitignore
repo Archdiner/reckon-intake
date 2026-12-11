@@ -1,0 +1,5 @@
+qa/out/
+qa/out-*.json
+*.mp4
+node_modules/
+__pycache__/

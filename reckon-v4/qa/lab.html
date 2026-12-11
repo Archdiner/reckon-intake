@@ -1,0 +1,11 @@
+<!doctype html><html><head><meta charset="utf-8"><title>lab</title><style>body{margin:0;background:#0F5263}canvas{display:block}</style></head><body><canvas id="c"></canvas>
+<script src="../puffer.js"></script><script>
+const S=[["neutral 3/4",{face:.75}],["front",{face:0}],["side",{face:1.25}],["left 3/4",{face:-.75}],["alarm puff",{face:.9,puff:1,alarm:1}],["half puff",{face:.5,puff:.5,alarm:.6}],["understood",{face:.9,glow:1}],["happy",{face:.3,glow:1,happy:1}],["asleep",{face:.6,sleep:1}],["looking up-left",{face:-.4,lookUp:1}]];
+const q=new URLSearchParams(location.search),bg=q.get("bg")||"#0F5263",cols=+(q.get("cols")||5),cw=300,ch=280,dpr=2;
+const cv=document.getElementById("c"),x=cv.getContext("2d");cv.width=cols*cw*dpr;cv.height=Math.ceil(S.length/cols)*ch*dpr;cv.style.width=cols*cw+"px";document.body.style.background=bg;
+x.scale(dpr,dpr);x.fillStyle=bg;x.fillRect(0,0,cols*cw,9999);
+S.forEach((s,i)=>{const cx=(i%cols)*cw+cw/2,cy=Math.floor(i/cols)*ch+ch/2-10,o=s[1],P=new Puffer({x:cx,y:cy,r:70});
+  for(let k=0;k<240;k++){P.update(1/60,{x:cx,y:cy,r:70,face:o.face,puff:o.puff||0,alarm:o.alarm||0,glow:o.glow||0,sleep:o.sleep||0,look:o.lookUp?{x:cx-300,y:cy-300}:{x:cx+(o.face||0)*300,y:cy}});P.blink=0;P.nextBlink=99;}
+  if(o.happy)P.happy=1;P.draw(x);x.fillStyle="rgba(255,255,255,.8)";x.font="13px sans-serif";x.fillText(s[0],cx-cw/2+10,cy+ch/2-10);});
+document.title="ready";
+</script></body></html>
